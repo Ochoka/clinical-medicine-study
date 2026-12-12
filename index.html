@@ -1431,7 +1431,7 @@ function initSidebar() {
 }
 function renderNav() {
   const route = location.hash.slice(2) || "dash";
-  const links = [["dash", "🏠", "Dashboard"], ["log", "⏱️", "Study hours"], ["test", "🎯", "Readiness test"], ["settings", "⚙️", "Settings & sync"]];
+  const links = [["dash", "🏠", "Dashboard"], ["log", "⏱️", "Study hours"], ["test", "🎯", "Readiness test"], ["resources", "📚", "Resources"], ["settings", "⚙️", "Settings & sync"]];
   let h = links.map(([r, i, t]) => `<a class="navlink ${route === r ? "active" : ""}" href="#/${r}">${i} ${t}</a>`).join("");
   PHASES.forEach(p => {
     const mods = MODULES.filter(m => m.phase === p.id), done = mods.filter(m => ["done", "rev"].includes(status(m.id))).length;
@@ -1475,6 +1475,7 @@ function route() {
   else if (a === "log") viewLog(el);
   else if (a === "test") viewTest(el);
   else if (a === "settings") viewSettings(el);
+  else if (a === "resources") viewResources(el);
   else viewDash(el);
   renderNav(); if (!S.timer) renderTimer();
   el.scrollTop = 0;
@@ -1549,7 +1550,7 @@ function viewModule(el, id) {
       ${m.concepts.map((t, i) => { const r = st.concepts[i]; return `<div class="concept"><span class="ct">${esc(t)}</span><span class="rate" data-i="${i}">${["Not yet", "Shaky", "Got it"].map((l, k) => `<button data-k="${k}" class="${r === k ? "on" + k : ""}">${l}</button>`).join("")}</span></div>`; }).join("")}
       <h3>Videos</h3><p class="muted small">Each link opens a YouTube search for that topic, so you can pick a recent, well-rated video.</p>
       ${m.videos.map(([l, q]) => `<a class="vid" href="${yt(q)}" target="_blank" rel="noopener"><span class="yt">▶</span><span>${esc(l)}<br><span class="muted small">YouTube · “${esc(q)}”</span></span></a>`).join("")}
-      <h3>How to study this module</h3><ol class="muted"><li>Watch one video per concept for a first pass.</li><li>Read the topic in your textbook (see Settings → Resources).</li><li>Close the book and draw or label it from memory.</li><li>Use the Interactive tab, then take the Quiz. Aim for ≥ 80%.</li></ol>`;
+      <h3>How to study this module</h3><ol class="muted"><li>Watch one video per concept for a first pass.</li><li>Read the topic in your textbook (see <a href="#/resources">Resources</a>).</li><li>Close the book and draw or label it from memory.</li><li>Use the Interactive tab, then take the Quiz. Aim for ≥ 80%.</li></ol>`;
     c.querySelectorAll(".rate").forEach(r => r.querySelectorAll("button").forEach(b => b.onclick = () => { st.concepts[r.dataset.i] = +b.dataset.k; save(); viewModule(el, id); }));
   } else if (tab === "sim") {
     if (!m.sims.length) { c.innerHTML = `<p class="muted">No simulation for this module. Use the videos and draw diagrams from memory instead. Other interactives you can revisit:</p>` + Object.entries(SIMS).map(([k, s]) => `<button class="btn sm" data-s="${k}" style="margin:3px">${esc(s.title)}</button>`).join("") + `<div id="extra" style="margin-top:14px"></div>`;
@@ -1638,6 +1639,54 @@ function viewTest(el) {
   runQuiz(el.querySelector("#qz"), pool, 40, r => { S.finals.push({ d: today(), t: Date.now(), ...r }); save(); });
 }
 
+/* ---------- resources ---------- */
+const g = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
+const RESOURCES = [
+  ["Free textbooks (read online or download PDF)", [
+    ["OpenStax Anatomy & Physiology 2e", "Free full A&P textbook, organised by body system; covers most of Phase 2.", "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction", "Free"],
+    ["OpenStax Microbiology", "Free microbiology text aimed at allied-health students: bacteria, viruses, immunity, antimicrobials.", "https://openstax.org/details/books/microbiology", "Free"],
+    ["OpenStax Biology 2e", "Free general biology: use it for the Phase 1 refresher (cells, genetics, physiology).", "https://openstax.org/details/books/biology-2e", "Free"],
+    ["OpenStax Chemistry 2e", "Free general chemistry: moles, solutions, acids and bases, equilibrium.", "https://openstax.org/details/books/chemistry-2e", "Free"],
+    ["Khan Academy: Health & Medicine", "Free short lessons on every body system and common diseases.", "https://www.khanacademy.org/science/health-and-medicine", "Free"]
+  ]],
+  ["Kenyan guidelines (what you'll use on the wards)", [
+    ["Kenya Essential Medicines List 2023", "Official list of medicines for each level of care. Use it alongside Pharmacology.", "https://extranet.who.int/cpcd/health-legislation/kenya-essential-medicines-list-2023", "Free PDF"],
+    ["Basic Paediatric Protocols, 5th edition (MoH)", "Kenya's protocols for sick children under 5: pneumonia, diarrhoea, malaria, malnutrition, newborns.", "https://paediatrics.uonbi.ac.ke/sites/paediatrics.uonbi.ac.ke/files/2023-04/Basic%20Paediatric%20protocol%205th%20edition%20FOR%20PRINT%2031st%20Oct%202022.pdf", "Free PDF"],
+    ["Clinical Guidelines: Levels 2–3, Primary Care (Vol II, 2009)", "MoH guidelines for dispensaries and health centres. Older, but good for the structure of common conditions.", "https://medbox.org/index.php/dl/5e148832db60a2044c2d219f", "Free PDF"],
+    ["Clinical Guidelines: Levels 4–6, Hospitals (Vol III, 2009)", "MoH hospital-level guidelines. Older edition: always check newer disease-specific guidelines.", "https://extranet.who.int/ncdccs/Data/ken_D1_clinical%20guidelines%20for%20management%20and%20referral%20of%20common%20conditions.pdf", "Free PDF"],
+    ["Integrated HIV, STI & Viral Hepatitis Guidelines (NASCOP, 2026)", "Current national HIV/STI guidance, including the ART regimens.", "https://www.differentiatedservicedelivery.org/wp-content/uploads/Integrated-Guideline-on-the-Treatment-and-Prevention-of-HIV-STI-and-VH-2026-Final-Version.pdf", "Free PDF"],
+    ["National Malaria Guidelines (Kenya)", "Diagnosis, treatment and prevention of malaria. Opens a search for the latest edition.", g("Kenya national guidelines for the diagnosis treatment and prevention of malaria latest edition pdf"), "Search"],
+    ["WHO Model List of Essential Medicines (2023)", "The international list the Kenyan EML is based on.", "https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2023.02", "Free"]
+  ]],
+  ["Standard textbooks used in college (buy or borrow)", [
+    ["Ross and Wilson: Anatomy and Physiology in Health and Illness", "The most common A&P text in Kenyan diploma programmes. Clear and exam-focused.", g("Ross and Wilson Anatomy and Physiology in Health and Illness latest edition Kenya"), "Buy/borrow"],
+    ["Lippincott Illustrated Reviews: Biochemistry", "Diagram-heavy biochemistry, ideal for metabolism.", g("Lippincott Illustrated Reviews Biochemistry latest edition"), "Buy/borrow"],
+    ["Lippincott Illustrated Reviews: Pharmacology", "Clear drug classes, mechanisms and side effects.", g("Lippincott Illustrated Reviews Pharmacology latest edition"), "Buy/borrow"],
+    ["Robbins Basic Pathology", "The standard general pathology text: cell injury, inflammation, neoplasia.", g("Robbins Basic Pathology latest edition"), "Buy/borrow"],
+    ["Cheesbrough: District Laboratory Practice in Tropical Countries (Parts 1 & 2)", "Classic for parasitology, microbiology and lab techniques in African settings.", g("Cheesbrough District Laboratory Practice in Tropical Countries Part 1 Part 2"), "Buy/borrow"],
+    ["Macleod's Clinical Examination", "History taking and physical examination, step by step.", g("Macleod's Clinical Examination latest edition"), "Buy/borrow"]
+  ]],
+  ["Past papers & revision", [
+    ["KCSE Biology past papers", "For the Phase 1 refresher: do a paper after each topic.", g("KCSE Biology past papers with marking schemes pdf"), "Search"],
+    ["KCSE Chemistry past papers", "Especially the moles, acids and organic chemistry questions.", g("KCSE Chemistry past papers with marking schemes pdf"), "Search"],
+    ["KMTC Clinical Medicine past papers", "Year 1 end-of-semester style questions for Anatomy, Physiology, Microbiology and Pharmacology.", g("KMTC Diploma Clinical Medicine year 1 past papers anatomy physiology"), "Search"]
+  ]],
+  ["Video channels (YouTube)", [
+    ["Ninja Nerd", "Long, whiteboard-style lectures on physiology, anatomy and pharmacology.", yt("Ninja Nerd"), "Video"],
+    ["Armando Hasudungan", "Hand-drawn explanations of physiology, pathology and microbiology.", yt("Armando Hasudungan"), "Video"],
+    ["Osmosis from Elsevier", "Short animated videos on diseases and drugs.", yt("Osmosis from Elsevier"), "Video"],
+    ["Amoeba Sisters", "Fun, simple videos for the Biology refresher.", yt("Amoeba Sisters"), "Video"],
+    ["CrashCourse Anatomy & Physiology", "Fast-paced overview series of every body system.", yt("CrashCourse Anatomy and Physiology playlist"), "Video"],
+    ["The Organic Chemistry Tutor", "Step-by-step chemistry calculations (moles, pH, dilution).", yt("The Organic Chemistry Tutor moles pH dilution"), "Video"]
+  ]]
+];
+function viewResources(el) {
+  const tagCls = t => /Free/.test(t) ? "ok" : t === "Buy/borrow" ? "warn" : "";
+  el.innerHTML = `<div class="wrap"><h2>Resources</h2><div class="muted">Everything opens in a new tab. <span class="pill ok">Free</span> = read or download now · <span class="pill warn">Buy/borrow</span> = a search to find a copy (try the college library first) · <span class="pill">Search</span> = a web search for the latest version.</div>
+    ${RESOURCES.map(([cat, items]) => `<h3>${esc(cat)}</h3>${items.map(([t, d, u, tag]) => `<a class="vid" href="${u}" target="_blank" rel="noopener"><span class="pill ${tagCls(tag)}" style="min-width:86px;text-align:center">${tag}</span><span><b>${esc(t)}</b><br><span class="muted small">${esc(d)}</span></span></a>`).join("")}`).join("")}
+    <p class="muted small" style="margin-top:20px">Modules follow the KMTC Diploma in Clinical Medicine & Surgery unit list. Once admitted, check your college's own unit list and recommended texts.</p></div>`;
+}
+
 /* ---------- settings & sync ---------- */
 function viewSettings(el) {
   const g = S.settings.gist;
@@ -1664,8 +1713,7 @@ function viewSettings(el) {
     <div class="card" style="margin-top:12px"><b>Backup</b><p class="muted small">Download a backup file now and then, or use it to move progress by hand.</p>
       <div class="row"><button class="btn" id="exp">⬇ Export progress (.json)</button><label class="btn">⬆ Import progress<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn danger" id="rst">Reset everything</button></div></div>
 
-    <div class="card" style="margin-top:12px"><b>Resources</b><table class="tbl">
-      ${[["Biology & Chemistry refresher", "KLB Biology and Chemistry Forms 1–4; KCSE past papers"], ["Anatomy & physiology", "Ross and Wilson Anatomy and Physiology in Health and Illness; OpenStax Anatomy & Physiology 2e (free online)"], ["Biochemistry", "Lippincott Illustrated Reviews: Biochemistry"], ["Microbiology & parasitology", "Cheesbrough, District Laboratory Practice in Tropical Countries; OpenStax Microbiology (free online)"], ["Pathology", "Robbins Basic Pathology"], ["Pharmacology", "Lippincott Illustrated Reviews: Pharmacology; Kenya Essential Medicines List"], ["Clinical methods", "Macleod's Clinical Examination"], ["Kenyan guidelines", "MoH Clinical Guidelines for Management and Referral of Common Conditions; national malaria, TB and HIV guidelines; IMCI chart booklet"], ["Course units", "Modules follow the KMTC Diploma in Clinical Medicine & Surgery unit list. Check your college's own list once admitted."]].map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}</table></div>
+    <div class="card" style="margin-top:12px"><b>Resources</b><p class="muted small">Textbooks, Kenyan guidelines, past papers and video channels now have their own page: <a href="#/resources">📚 Resources</a>.</p></div>
   </div>`;
   el.querySelector("#ssave").onclick = () => { S.settings.target = el.querySelector("#stg").value || S.settings.target; S.settings.targetHours = Math.max(10, +el.querySelector("#sth").value || 495); S.settings.theme = el.querySelector("#sthm").value; applyTheme(); save(); toast("Saved"); };
   const readG = () => { g.token = el.querySelector("#gt").value.trim(); g.id = el.querySelector("#gi").value.trim(); g.auto = el.querySelector("#ga").checked; save(true); };
