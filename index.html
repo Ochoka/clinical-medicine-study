@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical Medicine Pre-Study</title>
+<meta name="description" content="Self-paced study app for the Diploma in Clinical Medicine: refresher, Year 1 theory, quizzes, simulations and hours tracking.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--panel2:#f1f3f6;--text:#1c2330;--muted:#6b7585;--line:#e3e6eb;--accent:#0f766e;--accent2:#14b8a6;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--sbw:290px;--radius:12px}
+[data-theme=dark]{--bg:#0f1318;--panel:#171c23;--panel2:#1f2630;--text:#e6e9ee;--muted:#93a0b2;--line:#2a323d;--accent:#2dd4bf;--accent2:#14b8a6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;height:100vh;overflow:hidden}
+/* sidebar */
+.sb{width:var(--sbw);min-width:var(--sbw);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:margin .2s,min-width .2s,width .2s;position:relative;z-index:20}
+.app.collapsed .sb{margin-left:calc(-1 * var(--sbw))}
+.sbhead{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.sbhead h1{font-size:16px;margin:0 0 2px}
+.sbhead .muted{font-size:12px}
+.sbnav{overflow:auto;flex:1;padding:8px 6px 20px}
+.navlink{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;text-decoration:none;color:var(--text);font-size:14px}
+.navlink:hover{background:var(--panel2)}
+.navlink.active{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
+.grp{margin-top:8px}
+.grph{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);cursor:pointer;user-select:none}
+.grph .car{transition:transform .15s}
+.grp.closed .grph .car{transform:rotate(-90deg)}
+.grp.closed .grpb{display:none}
+.mitem{display:flex;align-items:flex-start;gap:8px;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;text-decoration:none;color:var(--text)}
+.mitem:hover{background:var(--panel2)}
+.mitem.active{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mitem .num{font-size:11px;color:var(--muted);min-width:22px;padding-top:2px}
+.mitem .t{flex:1}
+.mitem .sc{font-size:11px;color:var(--muted);padding-top:2px}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);flex:none;margin-top:5px}
+.dot.prog{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 40%,transparent)}
+.dot.done{border-color:var(--ok);background:var(--ok)}
+.dot.rev{border-color:#8b5cf6;background:#8b5cf6}
+.resizer{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;z-index:30}
+.resizer:hover,.resizer.drag{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .grow{flex:1}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:18px;display:grid;place-items:center}
+.timer{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:4px 6px 4px 12px}
+.timer .clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:70px}
+.timer select{max-width:170px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px}
+.timer.run{background:color-mix(in srgb,var(--ok) 18%,var(--panel2))}
+.content{flex:1;overflow:auto;padding:22px clamp(14px,3vw,36px) 60px}
+.wrap{max-width:1000px;margin:0 auto}
+h2{margin:0 0 4px;font-size:24px}
+h3{margin:22px 0 10px;font-size:17px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.stat .v{font-size:26px;font-weight:700}
+.stat .l{font-size:12.5px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme=dark] .btn.primary{color:#062a27}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0;overflow-x:auto}
+.tab{padding:9px 14px;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);white-space:nowrap}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.concept{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--panel)}
+.concept .ct{flex:1}
+.rate{display:flex;gap:3px}
+.rate button{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+.rate button.on0{background:color-mix(in srgb,var(--bad) 20%,var(--panel));border-color:var(--bad)}
+.rate button.on1{background:color-mix(in srgb,var(--warn) 22%,var(--panel));border-color:var(--warn)}
+.rate button.on2{background:color-mix(in srgb,var(--ok) 22%,var(--panel));border-color:var(--ok)}
+.vid{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;text-decoration:none;color:var(--text);background:var(--panel)}
+.vid:hover{border-color:var(--accent)}
+.vid .yt{width:34px;height:24px;border-radius:6px;background:#e11d24;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.sim{margin-bottom:18px}
+.sim h4{margin:0 0 4px;font-size:16px}
+.simbox{display:flex;justify-content:center;margin:10px 0}
+.siminfo{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.sl{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:13.5px}
+.sl.chk{flex-direction:row;align-items:center;gap:8px}
+.sl input[type=range]{width:100%;accent-color:var(--accent)}
+.sl select,.row select{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--panel);border:1px solid var(--line);margin:2px 2px 2px 0}
+.pill.ok,.ok{color:var(--ok)}.pill.warn,.warn{color:var(--warn)}.pill.bad,.bad{color:var(--bad)}
+.pill.ok{border-color:var(--ok)}.pill.warn{border-color:var(--warn)}.pill.bad{border-color:var(--bad)}
+.bar{height:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:4px 0 6px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.phscale{position:relative;display:flex;height:34px;border-radius:8px;overflow:visible;width:100%;max-width:520px;font-size:11px}
+.phscale .zone{display:grid;place-items:center;color:#fff}
+.phscale .a{background:#dc2626;flex:55}.phscale .n{background:#16a34a;flex:10}.phscale .b{background:#7c3aed;flex:35}
+.phscale .mk{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--text);transform:translateX(-1px)}
+.phscale .mk span{position:absolute;top:-20px;left:-16px;font-weight:700;font-size:12px;color:var(--text)}
+.pun{border-collapse:collapse;text-align:center}
+.pun th,.pun td{border:1px solid var(--line);padding:10px 14px;min-width:90px}
+.pun th{background:var(--panel2)}
+.dosebox .q{font-size:15.5px;margin-bottom:6px}
+.dosebox input{width:120px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.fbx{margin-top:8px;padding:10px;border-radius:8px}
+.fbx.ok{background:color-mix(in srgb,var(--ok) 12%,var(--panel));color:var(--text);border:1px solid var(--ok)}
+.fbx.bad{background:color-mix(in srgb,var(--bad) 10%,var(--panel));color:var(--text);border:1px solid var(--bad)}
+/* quiz */
+.qcard{max-width:720px}
+.qopt{display:block;width:100%;text-align:left;padding:11px 14px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.qopt:hover:not(:disabled){border-color:var(--accent)}
+.qopt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--panel))}
+.qopt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
+.qprog{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.qprog>div{height:100%;background:var(--accent)}
+textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel);resize:vertical}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.field input,.field select{padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.badge{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel2);color:var(--muted);margin-left:6px}
+.chart svg{width:100%;height:auto}
+.kbd{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;background:var(--panel2)}
+.scrim{display:none}
+@media (max-width:820px){
+  .sb{position:fixed;top:0;bottom:0;left:0;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  .app.collapsed .sb{margin-left:calc(-1 * var(--sbw) - 20px)}
+  .app:not(.collapsed) .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+  .resizer{display:none}
+  .timer select{max-width:110px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sb">
+    <div class="sbhead"><h1>🩺 Clinical Medicine</h1><div class="muted">Pre-study · self-paced · ready by intake</div></div>
+    <nav class="sbnav" id="nav"></nav>
+    <div class="resizer" title="Drag to resize · double-click to reset"></div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <header class="top">
+      <button class="iconbtn" id="sbToggle" title="Show/hide sidebar">☰</button>
+      <div class="grow"></div>
+      <div class="timer" id="timer"></div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== COURSE DATA =====
+   Quiz item: [question, [options], correctIndex, explanation]
+   Video: [label, YouTube search query]  (opens a YouTube search so links never go dead) */
+const PHASES = [
+  { id: "p1", title: "Phase 1 · Biology & Chemistry refresher", short: "Refresher" },
+  { id: "p2", title: "Phase 2 · Diploma Year 1 theory", short: "Year 1" },
+  { id: "p3", title: "Phase 3 · Year 2 preview & revision", short: "Preview" }
+];
+
+const MODULES = [
+/* ---------------- PHASE 1 ---------------- */
+{ id: "m01", phase: "p1", title: "Cell biology & atomic structure",
+  subtitle: "Biology: cells, transport, division · Chemistry: atoms, bonding, water",
+  est: 15, sims: ["osmosis"],
+  concepts: [
+    "Organelles and their jobs (nucleus, mitochondria, ribosomes, ER, Golgi, lysosomes)",
+    "Cell membrane: fluid mosaic model, selective permeability",
+    "Diffusion, osmosis and active transport",
+    "Tonicity: hypotonic, isotonic, hypertonic (and why IV saline is 0.9%)",
+    "Mitosis vs meiosis: stages and outcomes",
+    "Atoms: protons, neutrons, electrons; isotopes",
+    "Ionic vs covalent bonds; polarity of water and hydrogen bonds"
+  ],
+  videos: [
+    ["Amoeba Sisters — cell transport", "Amoeba Sisters cell transport osmosis diffusion"],
+    ["Amoeba Sisters — mitosis vs meiosis", "Amoeba Sisters mitosis vs meiosis"],
+    ["Ionic vs covalent bonding", "ionic and covalent bonding explained KCSE chemistry"]
+  ],
+  quiz: [
+    ["Which organelle is the main site of aerobic respiration?", ["Ribosome", "Mitochondrion", "Golgi apparatus", "Nucleus"], 1, "Mitochondria carry out the Krebs cycle and electron transport, producing most of the cell's ATP."],
+    ["A red blood cell is placed in distilled water. What happens?", ["It shrinks (crenates)", "It stays the same", "It swells and may burst (haemolysis)", "It divides"], 2, "Distilled water is hypotonic: water enters the cell by osmosis until it swells and can burst."],
+    ["0.9% sodium chloride (normal saline) is ___ to human blood.", ["Isotonic", "Hypotonic", "Hypertonic", "Acidic"], 0, "0.9% NaCl has about the same osmotic concentration as plasma, so cells neither swell nor shrink."],
+    ["Mitosis produces:", ["Four haploid cells", "Two genetically identical diploid cells", "Two haploid gametes", "Four diploid cells"], 1, "Mitosis is for growth and repair: one diploid cell gives two identical diploid daughter cells."],
+    ["Sodium chloride is held together by:", ["Covalent bonds", "Hydrogen bonds", "Ionic bonds", "Metallic bonds"], 2, "Na gives an electron to Cl, forming Na⁺ and Cl⁻ ions held by electrostatic (ionic) attraction."],
+    ["Isotopes of an element differ in their number of:", ["Protons", "Electrons", "Neutrons", "Energy levels"], 2, "Same element = same number of protons; isotopes have different numbers of neutrons (e.g. carbon-12 and carbon-14)."],
+    ["Movement of substances against a concentration gradient using ATP is:", ["Diffusion", "Osmosis", "Active transport", "Facilitated diffusion"], 2, "Active transport (e.g. the Na⁺/K⁺ pump) needs energy from ATP and carrier proteins."]
+  ] },
+
+{ id: "m02", phase: "p1", title: "Biomolecules, enzymes & nutrition · Organic basics",
+  subtitle: "Biology: carbs, proteins, lipids, enzymes · Chemistry: functional groups",
+  est: 15, sims: ["enzyme"],
+  concepts: [
+    "Carbohydrates: monosaccharides, disaccharides, polysaccharides",
+    "Proteins: amino acids, peptide bonds, structure",
+    "Lipids: fatty acids and glycerol; roles in the body",
+    "Food tests: Benedict's, iodine, biuret, ethanol emulsion",
+    "Enzymes: active site, specificity, effect of temperature and pH",
+    "Vitamins and minerals and their deficiency diseases",
+    "Functional groups: alcohol, carboxylic acid, amine, ester"
+  ],
+  videos: [
+    ["Amoeba Sisters — enzymes", "Amoeba Sisters enzymes"],
+    ["Biological molecules overview", "biological molecules carbohydrates proteins lipids explained"],
+    ["Organic functional groups", "organic chemistry functional groups introduction"]
+  ],
+  quiz: [
+    ["Most enzymes are made of:", ["Carbohydrates", "Lipids", "Proteins", "Nucleic acids"], 2, "Enzymes are proteins; their 3D shape forms the active site."],
+    ["Why does heating far above the optimum stop an enzyme working?", ["The substrate runs out", "The active site changes shape (denaturation)", "The enzyme multiplies", "The pH rises"], 1, "High temperature breaks bonds holding the protein's shape, so the substrate no longer fits the active site."],
+    ["The building blocks (monomers) of proteins are:", ["Glucose units", "Fatty acids and glycerol", "Amino acids", "Nucleotides"], 2, "Amino acids join by peptide bonds to form polypeptides."],
+    ["Lack of vitamin C causes:", ["Scurvy", "Rickets", "Night blindness", "Beriberi"], 0, "Scurvy = vitamin C; rickets = vitamin D; night blindness = vitamin A; beriberi = vitamin B1."],
+    ["The –COOH group is found in:", ["Alcohols", "Carboxylic acids", "Amines", "Esters"], 1, "–COOH is the carboxyl group. Alcohols have –OH, amines –NH₂."],
+    ["Benedict's solution turning brick-red on heating shows:", ["Starch", "Protein", "A reducing sugar", "Fat"], 2, "Benedict's test detects reducing sugars such as glucose."],
+    ["Iodine solution turns blue-black with:", ["Starch", "Glucose", "Protein", "Lipids"], 0, "Iodine is the test for starch."]
+  ] },
+
+{ id: "m03", phase: "p1", title: "Digestion, transport & immunity · Moles & concentration",
+  subtitle: "Biology: gut, heart, blood, immunity · Chemistry: moles, concentration, dilution",
+  est: 15, sims: ["heart", "dose"],
+  concepts: [
+    "Digestive organs and enzymes along the gut",
+    "Structure of the heart and the double circulation",
+    "Arteries, veins and capillaries",
+    "Blood components: plasma, RBCs, WBCs, platelets",
+    "Basic immunity: antigens, antibodies, phagocytosis",
+    "The mole, molar mass and mol/L",
+    "Concentration units: % w/v, mg/mL; dilution (C₁V₁ = C₂V₂)"
+  ],
+  videos: [
+    ["Ninja Nerd — blood flow through the heart", "Ninja Nerd blood flow through the heart"],
+    ["CrashCourse — digestive system", "CrashCourse anatomy digestive system"],
+    ["Moles and concentration", "moles and concentration calculations explained"]
+  ],
+  quiz: [
+    ["Bile is made by the ___ and stored in the gallbladder.", ["Pancreas", "Liver", "Stomach", "Duodenum"], 1, "The liver makes bile; the gallbladder stores and concentrates it."],
+    ["Which chamber pumps oxygenated blood to the whole body?", ["Right atrium", "Right ventricle", "Left atrium", "Left ventricle"], 3, "The left ventricle has the thickest wall and pumps blood into the aorta."],
+    ["Which vessel carries deoxygenated blood?", ["Aorta", "Pulmonary vein", "Pulmonary artery", "Renal artery"], 2, "The pulmonary artery takes deoxygenated blood from the right ventricle to the lungs."],
+    ["Antibodies are produced by:", ["Red blood cells", "B lymphocytes (plasma cells)", "Platelets", "Neutrophils"], 1, "Activated B cells become plasma cells that secrete antibodies."],
+    ["How many grams of NaCl are in 500 mL of a 0.9% w/v solution?", ["0.45 g", "4.5 g", "9 g", "45 g"], 1, "0.9% w/v = 0.9 g per 100 mL → 0.9 × 5 = 4.5 g in 500 mL."],
+    ["How many moles are in 18 g of water (H₂O, Mr = 18)?", ["0.5 mol", "1 mol", "2 mol", "18 mol"], 1, "moles = mass ÷ molar mass = 18 ÷ 18 = 1 mol."],
+    ["You dilute 10 mL of a 50 mg/mL solution to 100 mL. New concentration?", ["0.5 mg/mL", "5 mg/mL", "50 mg/mL", "500 mg/mL"], 1, "C₁V₁ = C₂V₂ → 50 × 10 = C₂ × 100 → C₂ = 5 mg/mL."]
+  ] },
+
+{ id: "m04", phase: "p1", title: "Gas exchange & respiration · Redox, energy & rates",
+  subtitle: "Biology: lungs, breathing, cellular respiration · Chemistry: redox, energy, rates",
+  est: 15, sims: [],
+  concepts: [
+    "Structure of the respiratory tract and alveoli",
+    "Mechanism of breathing (diaphragm and intercostal muscles)",
+    "Aerobic respiration equation and ATP yield",
+    "Anaerobic respiration in muscle (lactic acid) vs yeast",
+    "Oxidation and reduction (OIL RIG)",
+    "Exothermic vs endothermic reactions",
+    "Factors affecting rate; catalysts and activation energy"
+  ],
+  videos: [
+    ["Gas exchange in the alveoli", "gas exchange in the alveoli explained"],
+    ["Aerobic vs anaerobic respiration", "aerobic vs anaerobic respiration explained"],
+    ["Redox reactions (OIL RIG)", "redox reactions oxidation reduction OIL RIG"]
+  ],
+  quiz: [
+    ["Gas exchange in the lungs takes place in the:", ["Trachea", "Bronchi", "Alveoli", "Pleura"], 2, "Alveoli have thin walls and a huge surface area surrounded by capillaries."],
+    ["Anaerobic respiration in human muscle produces:", ["Ethanol and CO₂", "Lactic acid", "Only CO₂ and water", "Glucose"], 1, "Muscle without enough O₂ converts pyruvate to lactic acid; yeast makes ethanol and CO₂."],
+    ["During inspiration the diaphragm:", ["Relaxes and domes upward", "Contracts and flattens", "Does not move", "Pushes air out"], 1, "Contraction flattens the diaphragm, increasing chest volume and lowering pressure so air flows in."],
+    ["Compared with anaerobic respiration, aerobic respiration of one glucose molecule gives:", ["Less ATP", "The same ATP", "Much more ATP (about 30–38 vs 2)", "No ATP"], 2, "Aerobic respiration fully oxidises glucose, giving many more ATP molecules."],
+    ["Oxidation is:", ["Gain of electrons", "Loss of electrons", "Gain of hydrogen", "Loss of oxygen"], 1, "OIL RIG: Oxidation Is Loss, Reduction Is Gain (of electrons)."],
+    ["A catalyst speeds up a reaction by:", ["Raising the temperature", "Lowering the activation energy", "Increasing the concentration", "Being used up"], 1, "Catalysts (and enzymes) provide a lower-energy pathway and are not consumed."],
+    ["Which is the word equation for aerobic respiration?", ["Glucose + oxygen → carbon dioxide + water + energy", "Glucose → lactic acid + energy", "Carbon dioxide + water → glucose + oxygen", "Glucose → ethanol + carbon dioxide"], 0, "The third option is photosynthesis; the others are anaerobic."]
+  ] },
+
+{ id: "m05", phase: "p1", title: "Excretion & homeostasis · Acids, bases & buffers",
+  subtitle: "Biology: kidney, liver, skin, control systems · Chemistry: pH and buffers",
+  est: 15, sims: ["ph"],
+  concepts: [
+    "Kidney structure and the nephron",
+    "Filtration, reabsorption and secretion",
+    "ADH and water balance",
+    "Blood glucose control: insulin and glucagon",
+    "Temperature control by the skin",
+    "pH scale (logarithmic), strong vs weak acids",
+    "Buffers, especially bicarbonate in blood"
+  ],
+  videos: [
+    ["Armando Hasudungan — kidney nephron", "Armando Hasudungan nephron physiology"],
+    ["Blood glucose regulation", "blood glucose regulation insulin glucagon explained"],
+    ["Buffers explained", "buffers explained chemistry bicarbonate blood"]
+  ],
+  quiz: [
+    ["The functional unit of the kidney is the:", ["Neuron", "Nephron", "Alveolus", "Glomerulus"], 1, "Each kidney has about a million nephrons; the glomerulus is just the filtering part."],
+    ["Which hormone lowers blood glucose?", ["Glucagon", "Adrenaline", "Insulin", "Cortisol"], 2, "Insulin promotes glucose uptake and storage; the others raise blood glucose."],
+    ["ADH makes the kidneys:", ["Lose more water", "Reabsorb more water, making concentrated urine", "Filter more blood", "Secrete more sodium"], 1, "ADH increases water permeability of the collecting ducts."],
+    ["Normal arterial blood pH is:", ["6.8–7.0", "7.35–7.45", "7.6–7.8", "7.0 exactly"], 1, "Below 7.35 is acidaemia; above 7.45 is alkalaemia."],
+    ["A solution of pH 3 has how much more H⁺ than one of pH 5?", ["2 times", "10 times", "100 times", "1000 times"], 2, "pH is logarithmic: each unit is ×10, so 2 units = ×100."],
+    ["The main buffer system in blood plasma is:", ["Phosphate", "Bicarbonate / carbonic acid", "Ammonia", "Sulphate"], 1, "HCO₃⁻ mops up H⁺; CO₂ is then breathed out through the lungs."],
+    ["On a hot day, skin arterioles near the surface:", ["Constrict", "Dilate (vasodilation)", "Close completely", "Stay the same"], 1, "Vasodilation brings blood near the surface to lose heat."]
+  ] },
+
+{ id: "m06", phase: "p1", title: "Nervous & endocrine systems · Salts, ions & electrolytes",
+  subtitle: "Biology: neurons, reflexes, senses, hormones · Chemistry: ions and electrolytes",
+  est: 15, sims: ["ap"],
+  concepts: [
+    "Neuron structure; resting potential and action potential",
+    "Synapses and neurotransmitters",
+    "The reflex arc",
+    "Eye and ear structure; correcting sight defects",
+    "Endocrine glands and their hormones",
+    "Key electrolytes: Na⁺, K⁺, Cl⁻, Ca²⁺ and their roles",
+    "Salts: formation and solubility"
+  ],
+  videos: [
+    ["Ninja Nerd — action potential", "Ninja Nerd action potential"],
+    ["The reflex arc", "reflex arc explained biology"],
+    ["Electrolytes overview", "electrolytes sodium potassium calcium physiology explained"]
+  ],
+  quiz: [
+    ["The resting membrane potential of a typical neuron is about:", ["+30 mV", "0 mV", "−70 mV", "−120 mV"], 2, "Inside is negative relative to outside at rest, around −70 mV."],
+    ["Depolarisation during an action potential is mainly due to:", ["K⁺ leaving the cell", "Na⁺ entering the cell", "Cl⁻ entering", "Ca²⁺ leaving"], 1, "Voltage-gated Na⁺ channels open and Na⁺ rushes in. K⁺ leaving causes repolarisation."],
+    ["The correct order of a reflex arc is:", ["Effector → motor → relay → sensory → receptor", "Receptor → sensory neuron → relay neuron → motor neuron → effector", "Receptor → motor neuron → effector", "Brain → spinal cord → effector"], 1, "Reflexes pass through the spinal cord's relay neuron, which makes them fast."],
+    ["Insulin is made by:", ["Alpha cells of the pancreas", "Beta cells of the islets of Langerhans", "The liver", "The adrenal gland"], 1, "Beta cells make insulin; alpha cells make glucagon."],
+    ["The main cation outside cells (in extracellular fluid) is:", ["Potassium", "Sodium", "Calcium", "Magnesium"], 1, "Na⁺ dominates outside cells; K⁺ dominates inside."],
+    ["Short-sightedness (myopia) is corrected with a:", ["Convex lens", "Concave lens", "Bifocal only", "Cylindrical lens"], 1, "In myopia, light focuses in front of the retina; a diverging (concave) lens moves the focus back."],
+    ["Which hormone prepares the body for 'fight or flight'?", ["Insulin", "Thyroxine", "Adrenaline", "Oestrogen"], 2, "Adrenaline (epinephrine) from the adrenal medulla raises heart rate and blood glucose."]
+  ] },
+
+{ id: "m07", phase: "p1", title: "Support, movement & reproduction · Equilibrium & dose calculations",
+  subtitle: "Biology: skeleton, muscles, reproduction · Chemistry: equilibrium, solubility, calculations",
+  est: 15, sims: ["dose"],
+  concepts: [
+    "Skeleton functions; bone, cartilage, ligaments, tendons",
+    "Types of joints",
+    "Antagonistic muscle pairs",
+    "Male and female reproductive systems",
+    "Menstrual cycle hormones (FSH, LH, oestrogen, progesterone)",
+    "Fertilisation, implantation, placenta",
+    "Le Chatelier's principle; solubility",
+    "Dose calculations: mg/kg, tablets, syrups, drip rates"
+  ],
+  videos: [
+    ["Menstrual cycle hormones", "menstrual cycle hormones explained FSH LH"],
+    ["Types of joints", "types of synovial joints anatomy"],
+    ["Drug dosage calculations", "drug dosage calculations made easy nursing"]
+  ],
+  quiz: [
+    ["The knee and elbow are examples of which joint type?", ["Ball and socket", "Hinge", "Pivot", "Gliding"], 1, "Hinge joints allow movement mainly in one plane. The shoulder and hip are ball-and-socket."],
+    ["Fertilisation normally takes place in the:", ["Uterus", "Ovary", "Fallopian tube (oviduct)", "Cervix"], 2, "The ovum is fertilised in the fallopian tube, then implants in the uterus."],
+    ["Ovulation is triggered by a surge of:", ["FSH", "LH", "Progesterone", "Oxytocin"], 1, "The mid-cycle LH surge causes the follicle to release the ovum."],
+    ["Tendons connect:", ["Bone to bone", "Muscle to bone", "Muscle to muscle", "Cartilage to bone"], 1, "Tendons attach muscle to bone; ligaments attach bone to bone."],
+    ["A drug is prescribed at 15 mg/kg for a 20 kg child. The syrup is 120 mg/5 mL. Volume to give?", ["10 mL", "12.5 mL", "15 mL", "25 mL"], 1, "Dose = 15 × 20 = 300 mg. Volume = 300 ÷ 120 × 5 = 12.5 mL."],
+    ["Adding more reactant to a reaction at equilibrium shifts it:", ["Towards the reactants", "Towards the products", "Nowhere", "It stops the reaction"], 1, "Le Chatelier: the system shifts to use up the added reactant, making more product."],
+    ["500 mL of IV fluid is to run over 4 hours with a 20 drops/mL giving set. Drip rate?", ["About 21 drops/min", "About 42 drops/min", "About 63 drops/min", "About 84 drops/min"], 1, "Drops/min = (500 × 20) ÷ (4 × 60) = 10000 ÷ 240 ≈ 41.7 → about 42."]
+  ] },
+
+{ id: "m08", phase: "p1", title: "Genetics & microorganisms · Radioactivity",
+  subtitle: "Biology: inheritance, blood groups, microbes and disease · Chemistry: radioactivity",
+  est: 15, sims: ["punnett", "malaria"],
+  concepts: [
+    "Genes, alleles, dominant and recessive; genotype vs phenotype",
+    "Monohybrid crosses and Punnett squares",
+    "Sickle cell inheritance (AA, AS, SS)",
+    "ABO blood groups and codominance",
+    "Bacteria, viruses, fungi and protozoa",
+    "Malaria, TB and HIV: cause and spread",
+    "Radioactivity: alpha, beta, gamma; half-life"
+  ],
+  videos: [
+    ["Amoeba Sisters — Punnett squares", "Amoeba Sisters monohybrid cross Punnett square"],
+    ["ABO blood group inheritance", "ABO blood group inheritance codominance"],
+    ["Malaria life cycle", "malaria life cycle Plasmodium animation"]
+  ],
+  quiz: [
+    ["Two sickle-cell carriers (AS × AS) have a child. Probability the child has sickle cell disease (SS)?", ["0%", "25%", "50%", "100%"], 1, "Punnett square gives AA : AS : SS = 1 : 2 : 1, so SS = 1 in 4."],
+    ["Parents with genotypes AO and BO could have children with blood groups:", ["A and B only", "AB only", "A, B, AB and O", "O only"], 2, "Offspring: AB, AO (A), BO (B) and OO (O)."],
+    ["Malaria is caused by:", ["A virus", "A bacterium", "Plasmodium, a protozoan", "A fungus"], 2, "Plasmodium is spread by the bite of an infected female Anopheles mosquito."],
+    ["Tuberculosis is caused by:", ["Mycobacterium tuberculosis", "HIV", "Plasmodium", "Candida"], 0, "TB is a bacterial infection spread by airborne droplets."],
+    ["Antibiotics do NOT work against:", ["Pneumonia caused by bacteria", "Viral infections such as flu or HIV", "Typhoid", "Bacterial wound infections"], 1, "Antibiotics target bacterial structures; viruses need antivirals."],
+    ["A radioactive sample of 80 g has a half-life of 5 days. How much remains after 10 days?", ["40 g", "20 g", "10 g", "0 g"], 1, "10 days = 2 half-lives: 80 → 40 → 20 g."],
+    ["A person with blood group O has genotype:", ["AO", "BO", "OO", "AB"], 2, "O is recessive, so group O people are OO."]
+  ] },
+
+/* ---------------- PHASE 2: YEAR 1 THEORY ---------------- */
+{ id: "m09", phase: "p2", title: "Anatomical terms, tissues & biomolecules",
+  subtitle: "Human Anatomy I · Medical Biochemistry I",
+  est: 15, sims: [],
+  concepts: [
+    "Anatomical position, planes and directional terms",
+    "Body cavities and regions",
+    "The four basic tissues: epithelial, connective, muscle, nervous",
+    "Types of epithelium and where they are found",
+    "Carbohydrates, lipids, proteins and nucleic acids in depth",
+    "DNA structure and base pairing"
+  ],
+  videos: [
+    ["Anatomical terminology", "anatomical terminology directional terms planes"],
+    ["CrashCourse — tissues", "CrashCourse anatomy tissues"],
+    ["Biochemistry of biomolecules", "Ninja Nerd biomolecules carbohydrates"]
+  ],
+  quiz: [
+    ["In the anatomical position the palms face:", ["Backwards", "Forwards", "Towards the body", "Downwards"], 1, "Standing upright, facing forward, arms at sides with palms facing forward."],
+    ["'Proximal' means:", ["Further from the trunk/attachment", "Closer to the trunk/attachment", "Towards the front", "Towards the head"], 1, "The elbow is proximal to the wrist."],
+    ["The sagittal plane divides the body into:", ["Front and back", "Upper and lower", "Left and right", "Inner and outer"], 2, "Coronal (frontal) = front/back; transverse = upper/lower."],
+    ["Which is NOT one of the four basic tissue types?", ["Epithelial", "Connective", "Muscle", "Glandular"], 3, "Glands are made of epithelial tissue; the four basic tissues are epithelial, connective, muscle and nervous."],
+    ["Glycogen is stored mainly in:", ["Brain and kidney", "Liver and skeletal muscle", "Skin", "Blood"], 1, "Liver glycogen maintains blood glucose; muscle glycogen fuels muscle."],
+    ["In DNA, adenine pairs with:", ["Guanine", "Cytosine", "Thymine", "Uracil"], 2, "A–T and G–C. Uracil replaces thymine in RNA."],
+    ["The air sacs of the lungs are lined by:", ["Stratified squamous epithelium", "Simple squamous epithelium", "Columnar epithelium", "Transitional epithelium"], 1, "Thin simple squamous epithelium allows rapid gas diffusion."]
+  ] },
+
+{ id: "m10", phase: "p2", title: "Skeletal system · Enzymes, vitamins & minerals",
+  subtitle: "Human Anatomy I · Medical Biochemistry I",
+  est: 15, sims: ["enzyme"],
+  concepts: [
+    "Axial and appendicular skeleton; major bones",
+    "Bone structure and bone cells (osteoblasts, osteoclasts)",
+    "Classification of joints; synovial joint features",
+    "Enzyme kinetics and inhibition (competitive vs non-competitive)",
+    "Fat- and water-soluble vitamins",
+    "Iron, calcium, iodine, zinc and deficiency states"
+  ],
+  videos: [
+    ["Skeletal system overview", "skeletal system anatomy overview axial appendicular"],
+    ["Enzyme inhibition", "competitive vs noncompetitive inhibition enzyme"],
+    ["Vitamins and deficiencies", "vitamins and deficiency diseases explained"]
+  ],
+  quiz: [
+    ["How many bones does the adult human skeleton have?", ["186", "206", "226", "300"], 1, "About 206; babies have more because some bones later fuse."],
+    ["The longest bone in the body is the:", ["Humerus", "Tibia", "Femur", "Fibula"], 2, "The femur (thigh bone)."],
+    ["Osteoblasts:", ["Break down bone", "Build new bone", "Make blood cells", "Store fat"], 1, "Osteoblasts build; osteoclasts break down (resorb) bone."],
+    ["A key feature of a synovial joint is:", ["No movement", "A joint cavity with synovial fluid", "Bones joined by cartilage only", "Fibrous tissue between bones"], 1, "Synovial joints (knee, hip, shoulder) are freely movable with a fluid-filled cavity."],
+    ["Which vitamin is needed for calcium absorption from the gut?", ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], 2, "Vitamin D deficiency leads to rickets in children and osteomalacia in adults."],
+    ["Iron deficiency typically causes which anaemia?", ["Macrocytic", "Microcytic hypochromic", "Haemolytic", "Aplastic"], 1, "Small, pale red cells because there is not enough iron to make haemoglobin."],
+    ["A competitive inhibitor:", ["Binds the active site and competes with the substrate", "Destroys the enzyme", "Binds elsewhere and changes shape permanently", "Speeds the reaction"], 0, "Its effect can be overcome by raising substrate concentration."]
+  ] },
+
+{ id: "m11", phase: "p2", title: "Muscles & upper limb · Carbohydrate metabolism",
+  subtitle: "Human Anatomy I · Medical Biochemistry I",
+  est: 15, sims: [],
+  concepts: [
+    "Skeletal, cardiac and smooth muscle",
+    "Sliding filament theory; role of calcium and ATP",
+    "Upper limb bones, major muscles and joints",
+    "Brachial plexus: radial, median, ulnar nerves and injuries",
+    "Glycolysis, Krebs cycle, electron transport chain",
+    "Glycogenesis, glycogenolysis, gluconeogenesis"
+  ],
+  videos: [
+    ["Sliding filament theory", "sliding filament theory muscle contraction animation"],
+    ["Brachial plexus made easy", "brachial plexus made easy nerve injuries"],
+    ["Glycolysis and Krebs cycle", "glycolysis Krebs cycle simplified"]
+  ],
+  quiz: [
+    ["The main abductor of the arm (from about 15° to 90°) is the:", ["Biceps", "Deltoid", "Pectoralis major", "Triceps"], 1, "Deltoid, supplied by the axillary nerve. Supraspinatus starts abduction."],
+    ["'Wrist drop' follows injury to the:", ["Median nerve", "Ulnar nerve", "Radial nerve", "Axillary nerve"], 2, "The radial nerve supplies the wrist and finger extensors."],
+    ["Carpal tunnel syndrome compresses the:", ["Radial nerve", "Median nerve", "Ulnar nerve", "Musculocutaneous nerve"], 1, "The median nerve passes under the flexor retinaculum at the wrist."],
+    ["Glycolysis takes place in the:", ["Mitochondrial matrix", "Cytoplasm", "Nucleus", "Ribosome"], 1, "Glucose → 2 pyruvate in the cytoplasm, net 2 ATP."],
+    ["The Krebs (citric acid) cycle takes place in the:", ["Cytoplasm", "Mitochondrial matrix", "Endoplasmic reticulum", "Cell membrane"], 1, "Pyruvate enters the mitochondria and is converted to acetyl-CoA for the cycle."],
+    ["In skeletal muscle contraction, calcium binds to:", ["Actin", "Myosin", "Troponin", "Tropomyosin"], 2, "Ca²⁺ binding troponin moves tropomyosin, exposing binding sites on actin."],
+    ["Making new glucose from non-carbohydrate sources is called:", ["Glycolysis", "Glycogenesis", "Gluconeogenesis", "Glycogenolysis"], 2, "Gluconeogenesis happens mainly in the liver, e.g. from lactate, amino acids and glycerol."]
+  ] },
+
+{ id: "m12", phase: "p2", title: "Lower limb & back · Lipid & protein metabolism",
+  subtitle: "Human Anatomy I · Medical Biochemistry II",
+  est: 15, sims: [],
+  concepts: [
+    "Lower limb bones, muscles and joints (hip, knee, ankle)",
+    "Sciatic, femoral and common fibular nerves",
+    "Safe intramuscular injection sites",
+    "Vertebral column: regions and numbers of vertebrae",
+    "Fatty acid oxidation and ketone bodies",
+    "Amino acid metabolism and the urea cycle",
+    "Biochemistry of diabetes"
+  ],
+  videos: [
+    ["Lower limb nerves", "lower limb nerves anatomy sciatic femoral"],
+    ["Ketone bodies", "ketone bodies ketogenesis explained"],
+    ["Urea cycle", "urea cycle simplified"]
+  ],
+  quiz: [
+    ["'Foot drop' follows injury to the:", ["Femoral nerve", "Tibial nerve", "Common fibular (peroneal) nerve", "Obturator nerve"], 2, "It supplies the ankle dorsiflexors; it is vulnerable at the neck of the fibula."],
+    ["The largest nerve in the body is the:", ["Femoral", "Sciatic", "Vagus", "Radial"], 1, "The sciatic nerve runs down the back of the thigh."],
+    ["The safe site for an IM injection in the buttock is the:", ["Lower inner quadrant", "Upper outer quadrant", "Lower outer quadrant", "Centre"], 1, "Upper outer quadrant (or the ventrogluteal site) avoids the sciatic nerve."],
+    ["How many lumbar vertebrae are there?", ["5", "7", "12", "4"], 0, "7 cervical, 12 thoracic, 5 lumbar, then the sacrum and coccyx."],
+    ["In uncontrolled type 1 diabetes, ketone bodies build up because:", ["Too much glucose enters cells", "Cells cannot use glucose, so fat is broken down", "The kidneys fail", "Protein intake is high"], 1, "Without insulin, fat breakdown produces acetyl-CoA, which forms ketones, leading to diabetic ketoacidosis."],
+    ["Urea is made in the:", ["Kidney", "Liver", "Bladder", "Pancreas"], 1, "The liver converts toxic ammonia into urea; the kidneys excrete it."],
+    ["The main extensor of the knee is the:", ["Hamstrings", "Quadriceps femoris", "Gastrocnemius", "Gluteus maximus"], 1, "Quadriceps (femoral nerve) extends the knee; the hamstrings flex it."]
+  ] },
+
+{ id: "m13", phase: "p2", title: "Blood, lymphatic & immune systems · Cell injury",
+  subtitle: "Medical Physiology · General Pathology I",
+  est: 15, sims: [],
+  concepts: [
+    "Haematopoiesis; RBCs, haemoglobin and RBC lifespan",
+    "White cell types and functions",
+    "Haemostasis and clotting",
+    "Lymph nodes, spleen; innate vs adaptive immunity",
+    "Cell adaptations: hypertrophy, hyperplasia, atrophy, metaplasia",
+    "Reversible vs irreversible injury; necrosis vs apoptosis"
+  ],
+  videos: [
+    ["Ninja Nerd — haemostasis", "Ninja Nerd hemostasis coagulation cascade"],
+    ["Innate vs adaptive immunity", "innate vs adaptive immunity explained"],
+    ["Cellular adaptations", "cellular adaptations hypertrophy hyperplasia metaplasia pathology"]
+  ],
+  quiz: [
+    ["The normal lifespan of a red blood cell is about:", ["7 days", "30 days", "120 days", "1 year"], 2, "Old RBCs are removed mainly by the spleen."],
+    ["The most abundant white blood cell in adults is the:", ["Lymphocyte", "Neutrophil", "Monocyte", "Eosinophil"], 1, "Neutrophils are about 50–70% of white cells."],
+    ["An increase in the NUMBER of cells in an organ is:", ["Hypertrophy", "Hyperplasia", "Metaplasia", "Atrophy"], 1, "Hypertrophy is an increase in cell SIZE."],
+    ["Programmed, orderly cell death is called:", ["Necrosis", "Apoptosis", "Gangrene", "Autolysis"], 1, "Necrosis is uncontrolled death with inflammation."],
+    ["In smokers, the bronchial lining changing to squamous epithelium is an example of:", ["Hyperplasia", "Atrophy", "Metaplasia", "Dysplasia"], 2, "Metaplasia means one adult cell type is replaced by another."],
+    ["Oxygen binds to haemoglobin at:", ["Calcium in the globin", "Iron (Fe²⁺) in the haem group", "Zinc", "Magnesium"], 1, "Each haemoglobin carries up to 4 O₂ molecules."],
+    ["Platelets are mainly involved in:", ["Carrying oxygen", "Fighting bacteria", "Haemostasis (stopping bleeding)", "Making antibodies"], 2, "They form a platelet plug and support clotting."]
+  ] },
+
+{ id: "m14", phase: "p2", title: "Cardiovascular system · Inflammation & healing",
+  subtitle: "Human Anatomy · Medical Physiology · General Pathology I",
+  est: 15, sims: ["heart"],
+  concepts: [
+    "Heart chambers, valves, coronary arteries",
+    "Conduction system: SA node, AV node, bundle of His",
+    "Cardiac cycle and heart sounds",
+    "Cardiac output, blood pressure and its control",
+    "Acute inflammation: signs, vascular and cellular events",
+    "Chronic inflammation; wound healing by primary and secondary intention"
+  ],
+  videos: [
+    ["Ninja Nerd — cardiac cycle", "Ninja Nerd cardiac cycle"],
+    ["Conduction system of the heart", "electrical conduction system of the heart animation"],
+    ["Acute inflammation", "acute inflammation pathology explained"]
+  ],
+  quiz: [
+    ["The heart's natural pacemaker is the:", ["AV node", "SA node", "Bundle of His", "Purkinje fibres"], 1, "The SA node in the right atrium starts each heartbeat."],
+    ["The valve between the left atrium and left ventricle is the:", ["Tricuspid", "Mitral (bicuspid)", "Aortic", "Pulmonary"], 1, "The tricuspid valve is on the right side."],
+    ["Blood pressure equals:", ["Heart rate × stroke volume", "Cardiac output × total peripheral resistance", "Stroke volume ÷ heart rate", "Cardiac output ÷ resistance"], 1, "And cardiac output = heart rate × stroke volume."],
+    ["The cardinal signs of acute inflammation are:", ["Pallor, cold, numbness", "Redness, heat, swelling, pain, loss of function", "Itching and rash only", "Fever and weight loss"], 1, "Rubor, calor, tumor, dolor and functio laesa."],
+    ["The first white cells to arrive in acute inflammation are:", ["Lymphocytes", "Neutrophils", "Plasma cells", "Eosinophils"], 1, "Neutrophils arrive within hours; macrophages follow."],
+    ["A clean surgical wound with edges stitched together heals by:", ["Primary intention", "Secondary intention", "Tertiary intention", "Regeneration only"], 0, "Secondary intention is when a wound is left open and fills with granulation tissue."],
+    ["Coronary arteries supply:", ["The lungs", "The heart muscle itself", "The brain", "The kidneys"], 1, "Blockage of a coronary artery causes a myocardial infarction."]
+  ] },
+
+{ id: "m15", phase: "p2", title: "Respiratory system · Haemodynamics",
+  subtitle: "Human Anatomy · Medical Physiology · General Pathology II",
+  est: 15, sims: [],
+  concepts: [
+    "Upper and lower airways, lungs and pleura",
+    "Mechanics of breathing, lung volumes, surfactant",
+    "Transport of O₂ and CO₂ in blood",
+    "Oedema: causes (hydrostatic, oncotic, lymphatic)",
+    "Thrombosis (Virchow's triad) and embolism",
+    "Shock: types and mechanisms"
+  ],
+  videos: [
+    ["Ninja Nerd — mechanics of breathing", "Ninja Nerd mechanics of breathing"],
+    ["Oxygen and CO2 transport", "oxygen and carbon dioxide transport in blood"],
+    ["Virchow's triad and thrombosis", "Virchow's triad thrombosis embolism pathology"]
+  ],
+  quiz: [
+    ["Inhaled objects more often lodge in the right main bronchus because it is:", ["Narrower and longer", "Wider, shorter and more vertical", "Blocked by the heart", "Lined with cilia"], 1, "Its angle and width make it the easier path."],
+    ["Surfactant:", ["Increases surface tension in alveoli", "Reduces surface tension and prevents alveolar collapse", "Carries oxygen", "Kills bacteria"], 1, "It is made by type II pneumocytes; premature babies may lack it."],
+    ["Most CO₂ is carried in blood as:", ["Dissolved CO₂", "Bicarbonate ions", "Carbaminohaemoglobin", "Carbonic acid"], 1, "About 70% as HCO₃⁻, formed in red cells by carbonic anhydrase."],
+    ["Oedema can result from:", ["Raised plasma albumin", "Low plasma albumin (low oncotic pressure)", "Low capillary pressure", "Dehydration"], 1, "Low albumin (e.g. malnutrition, liver or kidney disease) lets fluid leak into tissues."],
+    ["Virchow's triad is:", ["Fever, rash, joint pain", "Stasis, endothelial injury, hypercoagulability", "Pain, pallor, pulselessness", "Hypertension, diabetes, smoking"], 1, "These three factors predispose to thrombosis."],
+    ["An embolus from a leg DVT most commonly lodges in the:", ["Brain", "Lungs", "Kidneys", "Liver"], 1, "It travels through the right heart into the pulmonary arteries, causing a pulmonary embolism."],
+    ["Shock is best defined as:", ["Low blood sugar", "Inadequate tissue perfusion", "High blood pressure", "Loss of consciousness"], 1, "Types: hypovolaemic, cardiogenic, distributive (septic, anaphylactic) and obstructive."]
+  ] },
+
+{ id: "m16", phase: "p2", title: "Digestive system & liver · Neoplasia & hypersensitivity",
+  subtitle: "Human Anatomy · Medical Physiology · General Pathology II",
+  est: 15, sims: [],
+  concepts: [
+    "GIT anatomy from mouth to anus",
+    "Digestion and absorption in each region",
+    "Liver functions; bilirubin metabolism and jaundice",
+    "Pancreas and bile in digestion",
+    "Neoplasia: benign vs malignant, metastasis",
+    "Hypersensitivity types I–IV"
+  ],
+  videos: [
+    ["Armando Hasudungan — bilirubin metabolism", "Armando Hasudungan bilirubin metabolism jaundice"],
+    ["Digestion and absorption", "Ninja Nerd digestion and absorption"],
+    ["Hypersensitivity types", "hypersensitivity reactions types 1 2 3 4 explained"]
+  ],
+  quiz: [
+    ["Most nutrient absorption happens in the:", ["Stomach", "Small intestine", "Large intestine", "Oesophagus"], 1, "Villi and microvilli give a huge surface area."],
+    ["Vitamin B12 absorption needs intrinsic factor from the:", ["Pancreas", "Liver", "Parietal cells of the stomach", "Salivary glands"], 2, "B12 is absorbed in the terminal ileum; lack of intrinsic factor causes pernicious anaemia."],
+    ["Jaundice is yellowing of the skin and eyes due to raised:", ["Urea", "Bilirubin", "Glucose", "Cholesterol"], 1, "Causes: pre-hepatic (haemolysis), hepatic, or post-hepatic (obstruction)."],
+    ["A typical feature of a benign tumour is that it:", ["Spreads to distant organs", "Is well-circumscribed and does not metastasise", "Grows very rapidly", "Invades blood vessels"], 1, "Malignant tumours invade and metastasise."],
+    ["Spread of cancer to distant sites is called:", ["Dysplasia", "Metastasis", "Metaplasia", "Hyperplasia"], 1, "Routes: lymphatic, blood and across body cavities."],
+    ["Anaphylaxis is which type of hypersensitivity?", ["Type I (IgE-mediated)", "Type II", "Type III", "Type IV"], 0, "IgE on mast cells triggers histamine release."],
+    ["The pancreatic enzyme that digests protein is:", ["Amylase", "Lipase", "Trypsin", "Lactase"], 2, "Amylase digests starch; lipase digests fats."]
+  ] },
+
+{ id: "m17", phase: "p2", title: "Urinary system & acid–base · Bacteria & infection control",
+  subtitle: "Human Anatomy · Medical Physiology · Medical Microbiology I",
+  est: 15, sims: ["ph"],
+  concepts: [
+    "Kidney anatomy; nephron segments and their jobs",
+    "Renin–angiotensin–aldosterone system and ADH",
+    "Body fluid compartments and electrolytes",
+    "Acid–base balance; reading a blood gas (pH, pCO₂, HCO₃⁻)",
+    "Bacterial structure; Gram positive vs Gram negative",
+    "Sterilisation vs disinfection; infection prevention and control"
+  ],
+  videos: [
+    ["Ninja Nerd — renal physiology", "Ninja Nerd renal physiology nephron"],
+    ["ABG interpretation made easy", "ABG interpretation made easy acid base"],
+    ["Gram staining", "Gram stain procedure gram positive gram negative explained"]
+  ],
+  quiz: [
+    ["Most filtered water and sodium are reabsorbed in the:", ["Loop of Henle", "Proximal convoluted tubule", "Distal tubule", "Collecting duct"], 1, "About two-thirds is reabsorbed in the PCT."],
+    ["Which hormone increases sodium reabsorption in the distal nephron?", ["ADH", "Aldosterone", "Insulin", "Calcitonin"], 1, "Aldosterone from the adrenal cortex retains Na⁺ (and water) and excretes K⁺."],
+    ["pH 7.25, low HCO₃⁻, low pCO₂. This is:", ["Respiratory acidosis", "Metabolic acidosis (with respiratory compensation)", "Metabolic alkalosis", "Respiratory alkalosis"], 1, "Low pH + low bicarbonate = metabolic acidosis; the low pCO₂ is the lungs compensating."],
+    ["Gram-positive bacteria stain purple because they have:", ["No cell wall", "A thick peptidoglycan wall", "An outer lipid membrane", "Capsules"], 1, "Thick peptidoglycan holds the crystal violet stain."],
+    ["The standard way to sterilise surgical instruments in hospital is:", ["Boiling for 5 minutes", "Autoclaving (steam under pressure)", "Washing with soap", "Wiping with alcohol"], 1, "A common cycle is 121 °C at about 15 psi for at least 15 minutes."],
+    ["The single most important infection-prevention measure is:", ["Wearing masks", "Hand hygiene", "Antibiotics", "Isolation rooms"], 1, "Clean hands before and after patient contact (WHO's 5 moments)."],
+    ["Spherical bacteria in grape-like clusters are:", ["Streptococci", "Staphylococci", "Bacilli", "Spirochaetes"], 1, "Streptococci form chains."]
+  ] },
+
+{ id: "m18", phase: "p2", title: "Nervous system I · Important bacteria",
+  subtitle: "Human Anatomy · Medical Physiology · Medical Microbiology I",
+  est: 15, sims: ["ap"],
+  concepts: [
+    "Brain regions and their functions",
+    "Meninges and cerebrospinal fluid",
+    "Spinal cord structure and tracts; lumbar puncture level",
+    "Staphylococcus, Streptococcus and their diseases",
+    "Mycobacterium tuberculosis and the Ziehl–Neelsen stain",
+    "Salmonella (typhoid), Vibrio cholerae, Neisseria"
+  ],
+  videos: [
+    ["Brain anatomy and functions", "brain anatomy lobes functions explained"],
+    ["CSF and meninges", "meninges cerebrospinal fluid circulation"],
+    ["Medical bacteriology overview", "medical microbiology bacteria overview gram positive cocci"]
+  ],
+  quiz: [
+    ["Balance and coordination are mainly controlled by the:", ["Cerebrum", "Cerebellum", "Medulla", "Hypothalamus"], 1, "Cerebellar damage causes ataxia (unsteady movement)."],
+    ["Broca's area (speech production) is usually in the:", ["Right occipital lobe", "Left frontal lobe", "Left temporal lobe", "Cerebellum"], 1, "Damage causes expressive aphasia; Wernicke's area (temporal) is for understanding speech."],
+    ["CSF is produced by the:", ["Arachnoid villi", "Choroid plexus", "Dura mater", "Pituitary"], 1, "It is reabsorbed through arachnoid granulations."],
+    ["In adults the spinal cord ends at about:", ["T12", "L1–L2", "L4–L5", "S2"], 1, "So lumbar puncture is done at L3–L4 or L4–L5, below the cord."],
+    ["The Ziehl–Neelsen stain is used to detect:", ["Gram-negative rods", "Acid-fast bacilli such as M. tuberculosis", "Fungi", "Malaria parasites"], 1, "AFB stay red after acid-alcohol decolourisation."],
+    ["Profuse 'rice-water' diarrhoea is typical of infection with:", ["Salmonella typhi", "Vibrio cholerae", "Shigella", "E. coli"], 1, "Cholera toxin causes massive watery diarrhoea and dehydration."],
+    ["Meningococcal meningitis is caused by:", ["Neisseria gonorrhoeae", "Neisseria meningitidis", "Staphylococcus aureus", "Streptococcus mutans"], 1, "N. gonorrhoeae causes gonorrhoea."]
+  ] },
+
+{ id: "m19", phase: "p2", title: "Nervous system II & special senses · Viruses, fungi & immunity",
+  subtitle: "Human Anatomy · Medical Physiology · Medical Microbiology II",
+  est: 15, sims: [],
+  concepts: [
+    "Cranial nerves (12 pairs) and spinal nerves",
+    "Autonomic nervous system: sympathetic vs parasympathetic",
+    "Eye: structure, rods and cones; ear: hearing and balance",
+    "Virus structure; HIV and hepatitis B",
+    "Fungal infections (Candida, tinea, Cryptococcus)",
+    "Antibodies, vaccines and types of immunity"
+  ],
+  videos: [
+    ["Autonomic nervous system", "Ninja Nerd autonomic nervous system"],
+    ["Cranial nerves mnemonic", "12 cranial nerves mnemonic functions"],
+    ["HIV life cycle", "HIV life cycle animation"]
+  ],
+  quiz: [
+    ["The parasympathetic system:", ["Raises heart rate and dilates pupils", "Slows heart rate and constricts pupils ('rest and digest')", "Only controls skeletal muscle", "Releases adrenaline"], 1, "The sympathetic system does the opposite ('fight or flight')."],
+    ["Most sympathetic postganglionic fibres release:", ["Acetylcholine", "Noradrenaline", "Dopamine", "Serotonin"], 1, "Parasympathetic fibres release acetylcholine."],
+    ["How many pairs of cranial nerves are there?", ["10", "12", "31", "8"], 1, "There are 31 pairs of spinal nerves."],
+    ["HIV mainly infects:", ["Red blood cells", "CD4 T-helper cells", "Platelets", "Neutrophils"], 1, "Falling CD4 counts lead to immunosuppression and opportunistic infections."],
+    ["Hepatitis B is spread mainly by:", ["The faecal–oral route", "Blood, sexual contact and mother-to-child", "Mosquitoes", "Air droplets"], 1, "Hepatitis A and E are faecal–oral."],
+    ["Oral thrush is caused by:", ["A bacterium", "Candida albicans (a fungus)", "A virus", "A protozoan"], 1, "Common in infants and in people with low immunity."],
+    ["Immunity from a vaccine is:", ["Natural passive", "Artificial active", "Natural active", "Artificial passive"], 1, "The body makes its own antibodies after the vaccine. Antiserum is artificial passive."]
+  ] },
+
+{ id: "m20", phase: "p2", title: "Endocrine system · Protozoa",
+  subtitle: "Medical Physiology · Medical Parasitology I",
+  est: 15, sims: ["malaria"],
+  concepts: [
+    "Hypothalamus–pituitary axis and feedback",
+    "Thyroid, parathyroid, adrenal hormones",
+    "Pancreatic hormones; diabetes basics",
+    "Plasmodium species and the malaria life cycle",
+    "Entamoeba, Giardia, Trypanosoma, Leishmania",
+    "Laboratory diagnosis of protozoal infections"
+  ],
+  videos: [
+    ["Endocrine system overview", "CrashCourse endocrine system"],
+    ["Malaria life cycle", "Plasmodium life cycle animation malaria"],
+    ["Medical protozoa overview", "medical parasitology protozoa overview"]
+  ],
+  quiz: [
+    ["The so-called 'master gland' (controlled by the hypothalamus) is the:", ["Thyroid", "Pituitary", "Adrenal", "Pineal"], 1, "The anterior pituitary releases TSH, ACTH, FSH, LH, GH and prolactin."],
+    ["Iodine deficiency causes goitre because the body cannot make enough:", ["Insulin", "Thyroid hormone (thyroxine)", "Cortisol", "Adrenaline"], 1, "Low thyroxine → high TSH → the thyroid enlarges."],
+    ["Cortisol is produced by the:", ["Adrenal medulla", "Adrenal cortex", "Pituitary", "Thyroid"], 1, "The adrenal medulla produces adrenaline."],
+    ["The most dangerous malaria species is:", ["P. vivax", "P. ovale", "P. malariae", "P. falciparum"], 3, "P. falciparum causes severe and cerebral malaria and is the commonest species in Kenya."],
+    ["Dormant liver forms (hypnozoites) that cause relapses occur in:", ["P. falciparum", "P. vivax and P. ovale", "P. malariae only", "All species"], 1, "Primaquine is used to clear hypnozoites."],
+    ["Amoebic dysentery is caused by:", ["Giardia lamblia", "Entamoeba histolytica", "Trichomonas", "Toxoplasma"], 1, "It can also cause liver abscesses."],
+    ["Sleeping sickness (African trypanosomiasis) is spread by the:", ["Sandfly", "Tsetse fly", "Anopheles mosquito", "Blackfly"], 1, "Sandflies spread leishmaniasis (kala-azar)."]
+  ] },
+
+{ id: "m21", phase: "p2", title: "Reproductive systems · Helminths, vectors & lab techniques",
+  subtitle: "Human Anatomy · Medical Parasitology & Laboratory Techniques II",
+  est: 15, sims: [],
+  concepts: [
+    "Male and female reproductive anatomy",
+    "Spermatogenesis and oogenesis; menstrual cycle",
+    "Fertilisation, placenta and pregnancy hormones",
+    "Nematodes (hookworm, Ascaris), trematodes (Schistosoma), cestodes (tapeworms)",
+    "Vectors: mosquitoes, sandflies, snails, tsetse flies",
+    "Stool microscopy and blood films"
+  ],
+  videos: [
+    ["Female reproductive anatomy", "female reproductive system anatomy"],
+    ["Schistosomiasis life cycle", "schistosomiasis life cycle explained"],
+    ["Intestinal worms overview", "intestinal helminths nematodes overview medical"]
+  ],
+  quiz: [
+    ["Normal pregnancy length counted from the last menstrual period is about:", ["32 weeks", "36 weeks", "40 weeks", "44 weeks"], 2, "Term is 37–42 weeks."],
+    ["The hCG detected by pregnancy tests is made by the:", ["Ovary", "Pituitary", "Placenta (trophoblast)", "Uterus"], 2, "hCG keeps the corpus luteum making progesterone in early pregnancy."],
+    ["Sperm are produced in the:", ["Epididymis", "Seminiferous tubules", "Prostate", "Vas deferens"], 1, "They mature in the epididymis."],
+    ["Blood in the urine (haematuria) in a lake-region child suggests infection with:", ["Schistosoma mansoni", "Schistosoma haematobium", "Ascaris", "Hookworm"], 1, "S. haematobium affects the bladder; S. mansoni affects the intestine and liver."],
+    ["Hookworm infection causes anaemia because the worms:", ["Block the gut", "Feed on blood in the intestine", "Destroy bone marrow", "Live in red cells"], 1, "Chronic blood loss leads to iron-deficiency anaemia."],
+    ["Most intestinal worm infections are diagnosed by:", ["Blood film", "Stool microscopy for eggs (ova)", "Urine culture", "X-ray"], 1, "Concentration methods improve detection."],
+    ["Leishmaniasis (kala-azar) is spread by the:", ["Tsetse fly", "Sandfly", "Housefly", "Snail"], 1, "Visceral leishmaniasis occurs in parts of northern and eastern Kenya."]
+  ] },
+
+{ id: "m22", phase: "p2", title: "Head, neck & skin · Pharmacology principles",
+  subtitle: "Human Anatomy II · Pharmacology & Therapeutics I",
+  est: 15, sims: ["pk", "dose"],
+  concepts: [
+    "Skull, face, neck triangles and major structures",
+    "Facial nerve and trigeminal nerve",
+    "Skin layers and functions",
+    "Pharmacokinetics: absorption, distribution, metabolism, excretion",
+    "Half-life, steady state, bioavailability, first-pass effect",
+    "Pharmacodynamics: agonists, antagonists, therapeutic index",
+    "Routes of administration and dose calculation"
+  ],
+  videos: [
+    ["Pharmacokinetics made easy", "pharmacokinetics made easy ADME half life"],
+    ["Pharmacodynamics basics", "pharmacodynamics agonist antagonist explained"],
+    ["Facial nerve anatomy", "facial nerve anatomy Bell's palsy"]
+  ],
+  quiz: [
+    ["Paralysis of one side of the face from facial nerve (CN VII) dysfunction is:", ["Trigeminal neuralgia", "Bell's palsy", "Stroke always", "Horner's syndrome"], 1, "Bell's palsy is a lower motor neuron facial palsy, so the forehead is also affected."],
+    ["The outermost layer of the skin is the:", ["Dermis", "Epidermis", "Hypodermis", "Fascia"], 1, "The epidermis is avascular stratified squamous epithelium."],
+    ["A drug's half-life is the time for:", ["The drug to start working", "Plasma concentration to fall by half", "Half the dose to be absorbed", "The drug to reach the brain"], 1, "It determines how often doses are given."],
+    ["With regular dosing, steady state is reached after about:", ["1 half-life", "2 half-lives", "4–5 half-lives", "10 half-lives"], 2, "A loading dose can reach target levels faster."],
+    ["First-pass metabolism mainly occurs in the:", ["Kidney", "Liver", "Lungs", "Skin"], 1, "Oral drugs pass through the liver before reaching the circulation, which lowers bioavailability."],
+    ["The bioavailability of a drug given intravenously is:", ["About 50%", "Variable", "100%", "0%"], 2, "The whole dose enters the circulation directly."],
+    ["A drug is prescribed at 25 mg/kg for a 12 kg child. Suspension is 250 mg/5 mL. Volume?", ["3 mL", "5 mL", "6 mL", "12 mL"], 2, "Dose = 25 × 12 = 300 mg. Volume = 300 ÷ 250 × 5 = 6 mL."],
+    ["A narrow therapeutic index means:", ["The drug is very safe", "Toxic and effective doses are close together", "The drug is cheap", "It has no side effects"], 1, "E.g. digoxin, so levels need close monitoring."]
+  ] },
+
+{ id: "m23", phase: "p2", title: "History taking & general exam · Autonomic drugs & analgesics",
+  subtitle: "Clinical Methods I · Pharmacology & Therapeutics I",
+  est: 15, sims: [],
+  concepts: [
+    "Structure of the clinical history",
+    "Communication during history taking",
+    "General examination: pallor, jaundice, cyanosis, clubbing, lymph nodes, oedema",
+    "Vital signs and their normal ranges",
+    "Cholinergic and adrenergic drugs",
+    "Analgesics: paracetamol, NSAIDs, opioids; the WHO pain ladder"
+  ],
+  videos: [
+    ["History taking (OSCE)", "history taking OSCE guide medical students"],
+    ["General examination", "general physical examination pallor jaundice cyanosis clubbing"],
+    ["Autonomic pharmacology", "autonomic pharmacology made easy cholinergic adrenergic"]
+  ],
+  quiz: [
+    ["After the patient's details, the first part of a clinical history is the:", ["Family history", "Presenting (chief) complaint", "Drug history", "Review of systems"], 1, "Then the history of the presenting complaint, past history, drugs, family, social and systems review."],
+    ["Central cyanosis is best seen on the:", ["Fingernails", "Tongue and lips", "Feet", "Ears"], 1, "Peripheral cyanosis affects the extremities."],
+    ["Pitting oedema is tested by:", ["Tapping the abdomen", "Pressing firmly over a bony area (e.g. the shin) for a few seconds", "Measuring the calf", "Raising the leg"], 1, "A dent that persists means pitting oedema."],
+    ["Normal adult resting heart rate is about:", ["40–50/min", "60–100/min", "100–140/min", "140–180/min"], 1, "Above 100 is tachycardia; below 60 is bradycardia."],
+    ["Atropine is a:", ["Beta blocker", "Muscarinic (anticholinergic) antagonist", "Opioid", "Diuretic"], 1, "It raises heart rate and dries secretions."],
+    ["A common serious side effect of NSAIDs is:", ["Hair loss", "Peptic ulcer and GI bleeding", "Hypoglycaemia", "Constipation only"], 1, "They also affect the kidneys and can worsen asthma in some people."],
+    ["Opioid overdose is reversed with:", ["Flumazenil", "Naloxone", "Atropine", "Adrenaline"], 1, "Flumazenil reverses benzodiazepines."]
+  ] },
+
+{ id: "m24", phase: "p2", title: "Cardiovascular & respiratory exam · Antimicrobials",
+  subtitle: "Clinical Methods I · Pharmacology & Therapeutics II",
+  est: 15, sims: [],
+  concepts: [
+    "CVS exam: pulse, JVP, apex beat, heart sounds, murmurs",
+    "Respiratory exam: inspection, palpation, percussion, auscultation",
+    "Interpreting percussion notes and breath sounds",
+    "Antibiotic classes and how they work",
+    "Antimalarials (Kenyan guidelines), anti-TB drugs, ARVs",
+    "Antimicrobial resistance and stewardship"
+  ],
+  videos: [
+    ["Cardiovascular examination (OSCE)", "cardiovascular examination OSCE"],
+    ["Respiratory examination (OSCE)", "respiratory examination OSCE"],
+    ["Antibiotic classes made easy", "antibiotic classes mechanism of action made easy"]
+  ],
+  quiz: [
+    ["The mitral area for auscultation is at the:", ["2nd right intercostal space", "2nd left intercostal space", "5th left intercostal space, mid-clavicular line", "Lower left sternal edge"], 2, "The mitral area is at the apex. Aortic: 2nd right ICS; pulmonary: 2nd left ICS; tricuspid: lower left sternal edge."],
+    ["Normal adult resting respiratory rate is:", ["6–10/min", "12–20/min", "24–30/min", "30–40/min"], 1, "Raised respiratory rate is an important sign of illness."],
+    ["A stony dull percussion note at the lung base suggests:", ["Pneumothorax", "Pleural effusion", "Asthma", "Normal lung"], 1, "Pneumothorax gives a hyper-resonant note."],
+    ["First-line treatment for uncomplicated malaria in Kenya is:", ["Chloroquine", "Artemether–lumefantrine (AL)", "Quinine tablets", "Sulfadoxine–pyrimethamine"], 1, "Severe malaria is treated with IV/IM artesunate."],
+    ["Penicillins work by:", ["Blocking protein synthesis", "Inhibiting bacterial cell wall synthesis", "Damaging DNA", "Blocking folate"], 1, "They are beta-lactams, like cephalosporins."],
+    ["Which anti-TB drug turns urine and tears orange-red?", ["Isoniazid", "Rifampicin", "Ethambutol", "Pyrazinamide"], 1, "Warn patients in advance; it also interacts with many drugs."],
+    ["Antimicrobial resistance is encouraged by:", ["Completing prescribed courses", "Unnecessary use and incomplete courses", "Hand washing", "Vaccination"], 1, "Stewardship means the right drug, dose and duration only when needed."]
+  ] },
+
+{ id: "m25", phase: "p2", title: "Abdominal & neuro exam · CVS & diabetes drugs, IV fluids",
+  subtitle: "Clinical Methods II · Pharmacology & Therapeutics II",
+  est: 15, sims: ["gcs"],
+  concepts: [
+    "Abdominal regions and examination; special signs",
+    "Neurological exam: GCS, cranial nerves, tone, power, reflexes",
+    "Antihypertensives: ACE inhibitors, calcium channel blockers, diuretics, beta blockers",
+    "Diabetes drugs: metformin, sulphonylureas, insulin",
+    "IV fluids: crystalloids vs colloids, isotonic vs hypotonic"
+  ],
+  videos: [
+    ["Abdominal examination (OSCE)", "abdominal examination OSCE"],
+    ["Glasgow Coma Scale explained", "Glasgow Coma Scale explained"],
+    ["Antihypertensive drugs", "antihypertensive drugs classes made easy"]
+  ],
+  quiz: [
+    ["Tenderness at McBurney's point suggests:", ["Cholecystitis", "Appendicitis", "Pancreatitis", "Peptic ulcer"], 1, "McBurney's point is in the right iliac fossa."],
+    ["The Glasgow Coma Scale ranges from:", ["0 to 10", "1 to 15", "3 to 15", "3 to 20"], 2, "Eye 1–4, verbal 1–5, motor 1–6. GCS ≤ 8 is severe."],
+    ["A positive Murphy's sign suggests:", ["Appendicitis", "Acute cholecystitis", "Hepatitis", "Bowel obstruction"], 1, "Pain stops inspiration on palpation below the right costal margin."],
+    ["The usual first-line oral drug for type 2 diabetes is:", ["Insulin", "Metformin", "Glibenclamide", "Prednisolone"], 1, "Metformin reduces liver glucose output and rarely causes hypoglycaemia on its own."],
+    ["The main danger of insulin therapy is:", ["Hyperglycaemia", "Hypoglycaemia", "Hypertension", "Weight loss"], 1, "Watch for sweating, tremor and confusion, and give glucose."],
+    ["A common side effect of ACE inhibitors (e.g. enalapril) is:", ["Dry cough", "Ankle swelling", "Bradycardia", "Hair growth"], 0, "Caused by bradykinin build-up. Calcium channel blockers often cause ankle oedema."],
+    ["Which IV fluid is an isotonic crystalloid?", ["5% dextrose", "Normal saline (0.9% NaCl)", "Albumin", "Blood"], 1, "Ringer's lactate is also isotonic. 5% dextrose behaves like free water once the glucose is used."],
+    ["Furosemide (a loop diuretic) commonly causes:", ["Hyperkalaemia", "Hypokalaemia", "Hypercalcaemia", "Fluid retention"], 1, "It causes loss of K⁺, so monitor electrolytes."]
+  ] },
+
+{ id: "m26", phase: "p2", title: "Community health · Behavioural sciences & communication",
+  subtitle: "Community Health I–II · Behavioural Sciences · Communication Skills",
+  est: 15, sims: [],
+  concepts: [
+    "Primary health care and the Alma-Ata declaration",
+    "Kenya health system levels (1–6) and community health units",
+    "Basic epidemiology: incidence, prevalence, rates",
+    "Immunisation (KEPI schedule) and nutrition",
+    "Water, sanitation and hygiene (WASH)",
+    "Medical psychology, sociology and ethics",
+    "Communication skills and consent"
+  ],
+  videos: [
+    ["Primary health care explained", "primary health care Alma Ata explained"],
+    ["Incidence vs prevalence", "incidence vs prevalence epidemiology"],
+    ["Medical ethics principles", "four principles of medical ethics"]
+  ],
+  quiz: [
+    ["The 1978 declaration that established primary health care is the:", ["Geneva Declaration", "Alma-Ata Declaration", "Astana Declaration", "Ottawa Charter"], 1, "Astana (2018) renewed the commitment."],
+    ["BCG vaccine, given at birth, protects mainly against:", ["Measles", "Severe forms of TB in children", "Polio", "Tetanus"], 1, "It is part of Kenya's KEPI schedule."],
+    ["Incidence measures:", ["All existing cases at one time", "New cases in a given period", "Deaths", "Recovered cases"], 1, "Prevalence counts all existing cases."],
+    ["Exclusive breastfeeding is recommended for the first:", ["3 months", "6 months", "12 months", "24 months"], 1, "Then continue breastfeeding with complementary foods to 2 years or beyond."],
+    ["Valid informed consent requires:", ["A signature only", "Capacity, adequate information and voluntariness", "Family approval", "A witness only"], 1, "The patient must understand and freely agree."],
+    ["Which is an open-ended question?", ["Do you have pain?", "Is the pain sharp?", "Tell me about your pain.", "Did it start today?"], 2, "Open questions let the patient tell their story."],
+    ["In Kenya's health system, the community level is:", ["Level 1", "Level 3", "Level 5", "Level 6"], 0, "Levels 2–3 are dispensaries and health centres; 4–6 are hospitals."]
+  ] },
+
+{ id: "m27", phase: "p2", title: "First aid · Year 1 review",
+  subtitle: "First Aid · mixed revision",
+  est: 15, sims: [],
+  concepts: [
+    "Scene safety and the primary survey (DR ABC)",
+    "Adult CPR: rate, depth, ratio",
+    "Choking, bleeding, burns, fractures",
+    "Recovery position",
+    "Poisoning and snakebite first aid",
+    "Year 1 mixed self-test"
+  ],
+  videos: [
+    ["Adult CPR step by step", "adult CPR step by step British Red Cross"],
+    ["Choking adult first aid", "choking adult first aid back blows abdominal thrusts"],
+    ["Burns first aid", "burns first aid cool running water 20 minutes"]
+  ],
+  quiz: [
+    ["Adult chest compressions should be given at:", ["60–80/min", "100–120/min", "140–160/min", "As fast as possible"], 1, "Push hard and fast, allowing full recoil."],
+    ["Adult compression depth is about:", ["1–2 cm", "2–3 cm", "5–6 cm", "8–10 cm"], 2, "About one-third of the chest depth."],
+    ["The adult CPR compression-to-breath ratio is:", ["15:2", "30:2", "5:1", "30:1"], 1, "Compression-only CPR is acceptable if you are untrained or unwilling to give breaths."],
+    ["First aid for a burn is to:", ["Apply butter or toothpaste", "Cool with cool running water for about 20 minutes", "Burst the blisters", "Apply ice directly"], 1, "Then cover loosely with cling film or a clean non-fluffy dressing."],
+    ["The recovery position is for a casualty who is:", ["Conscious and talking", "Unconscious but breathing normally", "Not breathing", "Having a seizure that is still ongoing"], 1, "It keeps the airway open; if they are not breathing normally, start CPR."],
+    ["The first step for severe external bleeding is:", ["Apply a tourniquet immediately", "Apply firm direct pressure", "Elevate and wait", "Give fluids by mouth"], 1, "Direct pressure first; a tourniquet is for life-threatening limb bleeding that pressure cannot control."],
+    ["For a snakebite you should:", ["Cut and suck the wound", "Apply a tight tourniquet", "Keep the person calm, immobilise the limb and go to hospital", "Apply ice"], 2, "Cutting, sucking and tourniquets do harm."]
+  ] },
+
+/* ---------------- PHASE 3: PREVIEW & REVISION ---------------- */
+{ id: "m28", phase: "p3", title: "Preview: Medicine",
+  subtitle: "Year 2 preview — Medicine I · Kenyan clinical guidelines",
+  est: 15, sims: ["malaria"],
+  concepts: [
+    "Malaria: uncomplicated vs severe; diagnosis and treatment",
+    "Tuberculosis: symptoms, diagnosis (GeneXpert), treatment phases",
+    "HIV: staging, testing, ART basics",
+    "Pneumonia: features and severity",
+    "Hypertension and diabetes: diagnosis and long-term care",
+    "Finding your way around the MoH clinical guidelines"
+  ],
+  videos: [
+    ["Severe malaria", "severe malaria clinical features management"],
+    ["Tuberculosis overview", "tuberculosis clinical overview diagnosis treatment"],
+    ["Hypertension overview", "hypertension diagnosis and management overview"]
+  ],
+  quiz: [
+    ["In adults, hypertension is diagnosed with repeated readings of at least:", ["120/80 mmHg", "130/85 mmHg", "140/90 mmHg", "160/100 mmHg"], 2, "The diagnosis is confirmed on readings taken on separate occasions."],
+    ["Classic TB symptoms include:", ["Cough for more than 2 weeks, fever, night sweats, weight loss", "Sneezing and itchy eyes", "Joint pain only", "Rash and diarrhoea"], 0, "These are the screening questions used in Kenyan clinics."],
+    ["A fasting plasma glucose diagnostic of diabetes is:", ["≥ 5.6 mmol/L", "≥ 7.0 mmol/L", "≥ 11.1 mmol/L fasting", "≥ 4.0 mmol/L"], 1, "A random glucose ≥ 11.1 mmol/L with symptoms is also diagnostic."],
+    ["In Kenya's preferred adult ART regimen 'TLD', D stands for:", ["Didanosine", "Dolutegravir", "Doxycycline", "Darunavir"], 1, "TLD = tenofovir + lamivudine + dolutegravir."],
+    ["Which is a feature of SEVERE malaria?", ["Mild headache", "Impaired consciousness or convulsions", "Fever only", "Body aches"], 1, "Others: severe anaemia, respiratory distress, hypoglycaemia, shock and jaundice."],
+    ["Bronchial breathing over one area of the chest suggests:", ["Consolidation (e.g. pneumonia)", "Pneumothorax", "Normal lung", "Asthma"], 0, "Consolidated lung transmits bronchial sounds."]
+  ] },
+
+{ id: "m29", phase: "p3", title: "Preview: Paediatrics · Reading lab results",
+  subtitle: "Year 2 preview — Paediatrics & Child Health I · Clinical Pathology I",
+  est: 15, sims: [],
+  concepts: [
+    "IMCI: danger signs and classification",
+    "Malnutrition: MUAC, oedema, weight-for-height",
+    "Diarrhoea and dehydration: ORS and zinc",
+    "Newborn care and developmental milestones",
+    "Full blood count: Hb, WBC, platelets",
+    "Urinalysis and blood sugar interpretation"
+  ],
+  videos: [
+    ["IMCI danger signs", "IMCI general danger signs explained"],
+    ["Full blood count interpretation", "full blood count interpretation made easy"],
+    ["Developmental milestones", "developmental milestones made easy paediatrics"]
+  ],
+  quiz: [
+    ["Which is an IMCI general danger sign?", ["Mild cough", "Unable to drink or breastfeed", "Runny nose", "Teething"], 1, "Others: vomits everything, convulsions, lethargic or unconscious."],
+    ["In a child aged 6–59 months, MUAC below 11.5 cm indicates:", ["Normal nutrition", "Moderate acute malnutrition", "Severe acute malnutrition", "Obesity"], 2, "11.5–12.5 cm is moderate acute malnutrition."],
+    ["Diarrhoea in children is treated with ORS plus:", ["Antibiotics always", "Zinc", "Iron", "Vitamin C"], 1, "Zinc for 10–14 days reduces severity and recurrence."],
+    ["A baby's first social smile appears at about:", ["1 week", "6 weeks", "6 months", "1 year"], 1, "Sitting without support comes at about 6–8 months."],
+    ["Glucose in the urine most commonly suggests:", ["Kidney stones", "Diabetes mellitus", "Urinary tract infection", "Dehydration"], 1, "Glucose spills into urine when blood glucose exceeds the renal threshold."],
+    ["A raised white cell count with neutrophilia suggests:", ["Viral infection", "Bacterial infection", "Anaemia", "Allergy"], 1, "Lymphocytosis is more typical of viral infection."]
+  ] },
+
+{ id: "m30", phase: "p3", title: "Preview: Reproductive health · Health statistics",
+  subtitle: "Year 2 preview — Reproductive Health I · Health Statistics",
+  est: 15, sims: [],
+  concepts: [
+    "Antenatal care contacts and what happens at each",
+    "Normal labour: stages and the partograph",
+    "Postpartum haemorrhage: causes and prevention",
+    "Family planning methods",
+    "Descriptive statistics: mean, median, mode, SD",
+    "Rates and ratios used in health (e.g. maternal mortality ratio)"
+  ],
+  videos: [
+    ["Stages of labour", "stages of labour explained"],
+    ["Partograph explained", "how to fill a partograph"],
+    ["Mean, median, mode", "mean median mode standard deviation explained"]
+  ],
+  quiz: [
+    ["WHO's current antenatal care model recommends at least:", ["4 contacts", "6 contacts", "8 contacts", "12 contacts"], 2, "The 2016 WHO model replaced the older focused 4-visit model."],
+    ["A leading cause of maternal death in Kenya and worldwide is:", ["Malaria", "Postpartum haemorrhage", "Anaemia alone", "Twins"], 1, "Remember the '4 Ts': tone, trauma, tissue, thrombin."],
+    ["The first-line uterotonic for active management of the third stage of labour is:", ["Misoprostol", "Oxytocin", "Ergometrine", "Magnesium sulphate"], 1, "Oxytocin 10 IU IM is given after delivery of the baby."],
+    ["The partograph is used to monitor:", ["Antenatal visits", "Progress of labour", "Postnatal weight", "Family planning"], 1, "It tracks cervical dilatation, descent, contractions, the fetal heart and maternal condition."],
+    ["The first stage of labour ends when:", ["The baby is born", "The cervix is fully dilated (10 cm)", "The placenta is delivered", "Contractions start"], 1, "The second stage ends with the birth; the third with the placenta."],
+    ["The median of 3, 7, 9, 12, 20 is:", ["7", "9", "10.2", "12"], 1, "The middle value of the ordered list; the mean is 10.2."],
+    ["Which family planning method also protects against STIs?", ["Combined pill", "Implant", "Condom", "IUCD"], 2, "Dual protection = condom + another method."]
+  ] },
+
+{ id: "m31", phase: "p3", title: "Preview: Surgery · Health systems & research",
+  subtitle: "Year 2 preview — Surgery I · Health System Management · Research",
+  est: 15, sims: [],
+  concepts: [
+    "Trauma primary survey: ABCDE",
+    "Wounds and wound care; tetanus prophylaxis",
+    "Acute abdomen: common causes",
+    "Burns: rule of nines and fluid needs",
+    "Management functions; SWOT",
+    "Research basics: question, hypothesis, study designs"
+  ],
+  videos: [
+    ["ABCDE approach", "ABCDE approach trauma primary survey"],
+    ["Rule of nines for burns", "rule of nines burns explained"],
+    ["Acute abdomen causes", "acute abdomen causes overview surgery"]
+  ],
+  quiz: [
+    ["In the trauma primary survey, what comes first?", ["Breathing", "Circulation", "Airway with cervical spine protection", "Disability"], 2, "A–B–C–D–E: Airway, Breathing, Circulation, Disability, Exposure."],
+    ["By the adult rule of nines, one whole arm is:", ["4.5%", "9%", "18%", "1%"], 1, "Each leg is 18%, the front of the trunk 18%, the back 18%, the head 9% and the perineum 1%."],
+    ["Pain that starts around the umbilicus then moves to the right iliac fossa is classic for:", ["Cholecystitis", "Acute appendicitis", "Renal colic", "Pancreatitis"], 1, "Often with loss of appetite, nausea and low-grade fever."],
+    ["Tetanus prophylaxis is especially important for:", ["Clean paper cuts", "Dirty or contaminated wounds", "Bruises", "Surgical incisions in theatre"], 1, "Check immunisation status and give a tetanus vaccine ± immunoglobulin."],
+    ["In shock, the first resuscitation fluid is usually:", ["5% dextrose", "Isotonic crystalloid (normal saline or Ringer's lactate)", "Plain water by mouth", "Albumin"], 1, "Then reassess and treat the cause."],
+    ["SWOT stands for:", ["Strengths, Weaknesses, Opportunities, Threats", "Staff, Work, Organisation, Time", "Systems, Workflow, Outputs, Targets", "Supply, Waste, Orders, Tools"], 0, "A planning tool used in health management."],
+    ["A hypothesis is:", ["A proven fact", "A testable prediction", "A summary of results", "A literature review"], 1, "Data are collected to test it."]
+  ] },
+
+{ id: "m32", phase: "p3", title: "Revision: anatomy & physiology",
+  subtitle: "Mixed test drawn from all anatomy and physiology modules",
+  est: 15, sims: ["heart", "ap"],
+  concepts: [
+    "Redo every system: draw and label from memory",
+    "Explain each physiology process aloud in your own words",
+    "Re-test any module whose best quiz score is below 80%"
+  ],
+  videos: [
+    ["Ninja Nerd — physiology playlist", "Ninja Nerd physiology"],
+    ["CrashCourse — anatomy & physiology", "CrashCourse anatomy and physiology"]
+  ],
+  quizFrom: ["m09", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "m21", "m22"], quizCount: 20 },
+
+{ id: "m33", phase: "p3", title: "Revision: microbiology, pathology & pharmacology",
+  subtitle: "Mixed test drawn from microbiology, parasitology, pathology, pharmacology and clinical modules",
+  est: 15, sims: ["pk", "dose"],
+  concepts: [
+    "Make one-page summary tables: bug → disease → diagnosis → drug",
+    "Pathology processes: inflammation, haemodynamics, neoplasia",
+    "Drug classes: mechanism, key side effect, antidote",
+    "Take the full readiness test and aim for ≥ 80%"
+  ],
+  videos: [
+    ["Pharmacology revision", "pharmacology revision made easy"],
+    ["Microbiology revision", "medical microbiology high yield review"]
+  ],
+  quizFrom: ["m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "m21", "m22", "m23", "m24", "m25", "m28"], quizCount: 20 }
+];
+
+/* ===== INTERACTIVE SIMULATIONS =====
+   Each sim: { title, blurb, render(el) → optional cleanup function } */
+const SIMS = {};
+const $h = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e; };
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setupCanvas(cv, h) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+}
+function slider(label, min, max, step, val, unit = "") {
+  const wrap = $h("label", { class: "sl" }, `<span>${label}: <b></b>${unit}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`);
+  const inp = wrap.querySelector("input"), b = wrap.querySelector("b");
+  const upd = () => b.textContent = (+inp.value).toString(); upd(); inp.addEventListener("input", upd);
+  return { wrap, inp, get v() { return +inp.value; } };
+}
+
+/* ---------- 1. Osmosis / tonicity ---------- */
+SIMS.osmosis = { title: "Osmosis: a red cell in different solutions",
+  blurb: "Drag the salt concentration and watch water move. Find the isotonic point (0.9% NaCl, as in normal saline).",
+  render(el) {
+    const s = slider("NaCl outside the cell", 0, 3, 0.1, 0.9, " %");
+    const svg = $h("div", { class: "simbox" });
+    const info = $h("div", { class: "siminfo" });
+    el.append(s.wrap, svg, info);
+    let t = 0, raf;
+    const dots = Array.from({ length: 26 }, (_, i) => ({ a: (i / 26) * Math.PI * 2, p: Math.random() }));
+    function frame() {
+      t += 0.016; const c = s.v;
+      let r, amp = 0, state, cls;
+      if (Math.abs(c - 0.9) < 0.15) { r = 62; state = "Isotonic — no net water movement. The cell keeps its normal biconcave size."; cls = "ok"; }
+      else if (c < 0.9) { r = 62 + (0.9 - c) / 0.9 * 30; state = c < 0.3 ? "Strongly hypotonic — water rushes IN; the cell swells and bursts (haemolysis)." : "Hypotonic — net water moves INTO the cell, so it swells."; cls = c < 0.3 ? "bad" : "warn"; }
+      else { r = 62 - Math.min(1, (c - 0.9) / 2.1) * 24; amp = Math.min(1, (c - 0.9) / 1.2) * 7; state = "Hypertonic — net water moves OUT of the cell, so it shrinks and crenates."; cls = "warn"; }
+      const burst = c < 0.3;
+      let path = "";
+      for (let i = 0; i <= 120; i++) {
+        const a = i / 120 * Math.PI * 2, rr = r + amp * Math.sin(a * 14) + (burst ? 4 * Math.sin(a * 5 + t * 6) : 0);
+        path += (i ? "L" : "M") + (160 + rr * Math.cos(a)).toFixed(1) + "," + (110 + rr * Math.sin(a)).toFixed(1);
+      }
+      const dir = Math.abs(c - 0.9) < 0.15 ? 0 : (c < 0.9 ? -1 : 1);
+      let dotsSvg = "";
+      dots.forEach(d => {
+        d.p += 0.006 * (dir === 0 ? 0.6 : 1); if (d.p > 1) d.p -= 1;
+        let rad = dir === -1 ? (r + 45) - d.p * 45 : dir === 1 ? r - 10 + d.p * 45 : r + 18 + 10 * Math.sin(t * 2 + d.a * 3);
+        dotsSvg += `<circle cx="${160 + rad * Math.cos(d.a)}" cy="${110 + rad * Math.sin(d.a)}" r="2.6" fill="#3b82f6" opacity="0.75"/>`;
+      });
+      svg.innerHTML = `<svg viewBox="0 0 320 220" width="100%" style="max-width:420px"><rect width="320" height="220" rx="12" fill="var(--panel2)"/>
+        ${dotsSvg}<path d="${path}Z" fill="#e5484d" fill-opacity="${burst ? 0.35 : 0.85}" stroke="#a51d24" stroke-width="2" ${burst ? 'stroke-dasharray="6 5"' : ""}/>
+        <text x="10" y="18" font-size="11" fill="var(--muted)">blue dots = water molecules</text></svg>`;
+      info.innerHTML = `<span class="pill ${cls}">${c.toFixed(1)}% NaCl</span> ${state}`;
+      raf = requestAnimationFrame(frame);
+    }
+    frame();
+    return () => cancelAnimationFrame(raf);
+  } };
+
+/* ---------- 2. Enzyme activity ---------- */
+SIMS.enzyme = { title: "Enzyme activity vs temperature and pH",
+  blurb: "Pick an enzyme, then move temperature and pH. The dot shows where you are on each curve; the bar is the overall reaction rate.",
+  render(el) {
+    const enz = { amylase: { name: "Salivary amylase", opt: 6.8 }, pepsin: { name: "Pepsin (stomach)", opt: 2 }, trypsin: { name: "Trypsin (small intestine)", opt: 8 } };
+    const sel = $h("label", { class: "sl" }, `<span>Enzyme</span><select>${Object.entries(enz).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select>`);
+    const T = slider("Temperature", 0, 80, 1, 37, " °C"), P = slider("pH", 1, 14, 0.1, 7);
+    const cv = $h("canvas", { style: "width:100%" }); const info = $h("div", { class: "siminfo" });
+    el.append(sel, T.wrap, P.wrap, cv, info);
+    const fT = x => x <= 37 ? Math.pow(2, (x - 37) / 10) : Math.max(0, 1 - Math.pow((x - 37) / 23, 2));
+    const fP = (x, o) => Math.exp(-Math.pow(x - o, 2) / (2 * 1.3 * 1.3));
+    function draw() {
+      const { ctx, w, h } = setupCanvas(cv, 230), e = enz[sel.querySelector("select").value];
+      const fg = cssVar("--text"), mu = cssVar("--muted"), ac = cssVar("--accent");
+      ctx.clearRect(0, 0, w, h);
+      const gw = (w - 60) / 2, gh = 150, top = 20;
+      const plot = (x0, title, xmin, xmax, f, cur, xl) => {
+        ctx.strokeStyle = mu; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x0, top + gh); ctx.lineTo(x0 + gw, top + gh); ctx.stroke();
+        ctx.fillStyle = fg; ctx.font = "12px system-ui"; ctx.fillText(title, x0 + 4, top - 6);
+        ctx.fillStyle = mu; ctx.font = "11px system-ui"; ctx.fillText(xmin, x0 - 3, top + gh + 14); ctx.fillText(xmax, x0 + gw - 14, top + gh + 14); ctx.fillText(xl, x0 + gw / 2 - 20, top + gh + 28);
+        ctx.strokeStyle = ac; ctx.lineWidth = 2.5; ctx.beginPath();
+        for (let i = 0; i <= 100; i++) { const x = xmin + (xmax - xmin) * i / 100, y = f(x); const px = x0 + gw * i / 100, py = top + gh - y * gh * 0.92; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+        const cx = x0 + gw * (cur - xmin) / (xmax - xmin), cy = top + gh - f(cur) * gh * 0.92;
+        ctx.fillStyle = "#e5484d"; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill();
+      };
+      plot(30, "Rate vs temperature", 0, 80, fT, T.v, "°C");
+      plot(50 + gw, "Rate vs pH — " + e.name, 1, 14, x => fP(x, e.opt), P.v, "pH");
+      const rate = fT(T.v) * fP(P.v, e.opt);
+      let msg = T.v > 55 ? "Above ~55 °C the protein is <b>denatured</b>: the active site has lost its shape, and cooling won't fix it." :
+        T.v < 15 ? "Cold: molecules move slowly, so there are fewer collisions. The enzyme is inactive but <b>not</b> denatured." :
+        Math.abs(T.v - 37) <= 3 ? "Near body temperature (37 °C), the optimum for human enzymes." : "";
+      if (Math.abs(P.v - e.opt) > 2.5) msg += ` pH ${P.v} is far from this enzyme's optimum (~${e.opt}), so the active site's charges change.`;
+      info.innerHTML = `<div class="bar"><div style="width:${(rate * 100).toFixed(0)}%"></div></div> Overall rate: <b>${(rate * 100).toFixed(0)}%</b> of maximum. ${msg}`;
+    }
+    [T.inp, P.inp, sel.querySelector("select")].forEach(i => i.addEventListener("input", draw));
+    const ro = new ResizeObserver(draw); ro.observe(cv); draw();
+    return () => ro.disconnect();
+  } };
+
+/* ---------- 3. Dose & drip calculation practice ---------- */
+SIMS.dose = { title: "Dose calculation practice",
+  blurb: "Unlimited random problems: mg/kg doses, syrups, tablets, dilutions and drip rates. Arithmetic practice only, not prescribing guidance.",
+  render(el) {
+    const box = $h("div", { class: "dosebox" }); el.append(box);
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    let cur, streak = 0, done = 0, right = 0;
+    const gens = [
+      () => { const kg = pick([8, 10, 12, 14, 16, 18, 20, 24, 25, 30]), mgkg = pick([5, 10, 15, 20, 25]), conc = pick([100, 125, 200, 250]), per = 5;
+        const mg = kg * mgkg, ml = mg / conc * per;
+        return { q: `Drug A is prescribed at <b>${mgkg} mg/kg</b> for a child weighing <b>${kg} kg</b>. The syrup contains <b>${conc} mg per ${per} mL</b>. How many mL do you give?`, a: ml, u: "mL", sol: `Dose = ${mgkg} × ${kg} = ${mg} mg.<br>Volume = ${mg} ÷ ${conc} × ${per} = <b>${+ml.toFixed(2)} mL</b>.` }; },
+      () => { const tab = pick([125, 250, 500]), n = pick([0.5, 1, 1.5, 2, 3]), dose = tab * n;
+        return { q: `The order is <b>${dose} mg</b>. Tablets are <b>${tab} mg</b> each. How many tablets?`, a: n, u: "tablets", sol: `Tablets = ${dose} ÷ ${tab} = <b>${n}</b>.` }; },
+      () => { const c1 = pick([10, 20, 25, 50]), v2 = pick([100, 200, 250, 500]), c2 = pick([1, 2, 5]); const v1 = c2 * v2 / c1;
+        return { q: `You need <b>${v2} mL</b> of a <b>${c2}%</b> solution from a <b>${c1}%</b> stock. How many mL of stock?`, a: v1, u: "mL", sol: `C₁V₁ = C₂V₂ → ${c1} × V₁ = ${c2} × ${v2} → V₁ = <b>${+v1.toFixed(2)} mL</b> (top up with diluent to ${v2} mL).` }; },
+      () => { const vol = pick([500, 1000]), hrs = pick([4, 6, 8, 12]), df = pick([15, 20, 60]); const r = vol * df / (hrs * 60);
+        return { q: `Run <b>${vol} mL</b> over <b>${hrs} hours</b> with a giving set of <b>${df} drops/mL</b>. Drip rate in drops per minute (nearest whole number)?`, a: Math.round(r), u: "drops/min", tol: 1, sol: `Drops/min = (volume × drop factor) ÷ minutes = (${vol} × ${df}) ÷ (${hrs} × 60) = ${r.toFixed(1)} ≈ <b>${Math.round(r)}</b>.` }; },
+      () => { const vol = pick([500, 1000, 1500]), hrs = pick([4, 5, 8, 10, 12]); const r = vol / hrs;
+        return { q: `An infusion pump must deliver <b>${vol} mL</b> over <b>${hrs} hours</b>. Rate in mL/hour?`, a: r, u: "mL/h", sol: `Rate = ${vol} ÷ ${hrs} = <b>${+r.toFixed(1)} mL/h</b>.` }; }
+    ];
+    function next() {
+      cur = pick(gens)();
+      box.innerHTML = `<div class="q">${cur.q}</div><div class="row"><input type="number" step="any" class="ans" placeholder="answer"> <span class="muted">${cur.u}</span>
+        <button class="btn primary chk">Check</button><button class="btn nx">New problem</button></div><div class="fb"></div>
+        <div class="muted small">Score this session: ${right}/${done} · streak ${streak}</div>`;
+      const ans = box.querySelector(".ans"), fb = box.querySelector(".fb");
+      box.querySelector(".chk").onclick = () => {
+        const v = parseFloat(ans.value); if (isNaN(v)) return;
+        const ok = Math.abs(v - cur.a) <= (cur.tol || Math.max(0.01, Math.abs(cur.a) * 0.01));
+        done++; if (ok) { right++; streak++; } else streak = 0;
+        fb.innerHTML = `<div class="fbx ${ok ? "ok" : "bad"}">${ok ? "✓ Correct!" : "✗ Not quite."}<br>${cur.sol}</div>`;
+      };
+      ans.addEventListener("keydown", e => { if (e.key === "Enter") box.querySelector(".chk").click(); });
+      box.querySelector(".nx").onclick = next;
+    }
+    next();
+  } };
+
+/* ---------- 4. pH and blood gas ---------- */
+SIMS.ph = { title: "Blood pH & acid–base explorer",
+  blurb: "Blood pH comes from the bicarbonate buffer: pH = 6.1 + log(HCO₃⁻ ÷ (0.03 × pCO₂)). Change bicarbonate (kidneys) and CO₂ (lungs) and read the result like a blood gas.",
+  render(el) {
+    const H = slider("HCO₃⁻ (bicarbonate, kidneys)", 8, 45, 1, 24, " mmol/L"), C = slider("pCO₂ (lungs)", 15, 90, 1, 40, " mmHg");
+    const presets = $h("div", { class: "row" }, ["Normal|24|40", "Diabetic ketoacidosis|10|25", "COPD retaining CO₂|30|65", "Anxiety hyperventilation|22|25", "Severe vomiting|36|46"].map(p => { const [n, a, b] = p.split("|"); return `<button class="btn sm" data-a="${a}" data-b="${b}">${n}</button>`; }).join(""));
+    const scale = $h("div", { class: "simbox", style: "flex-direction:column;align-items:center" }), info = $h("div", { class: "siminfo" });
+    el.append(presets, H.wrap, C.wrap, scale, info);
+    presets.querySelectorAll("button").forEach(b => b.onclick = () => { H.inp.value = b.dataset.a; C.inp.value = b.dataset.b; H.inp.dispatchEvent(new Event("input")); C.inp.dispatchEvent(new Event("input")); });
+    function upd() {
+      const hco3 = H.v, pco2 = C.v, ph = 6.1 + Math.log10(hco3 / (0.03 * pco2)), hp = Math.pow(10, 9 - ph);
+      let dx = "Normal acid–base status", cls = "ok";
+      if (ph < 7.35) { cls = "bad"; const r = pco2 > 45, m = hco3 < 22; dx = r && m ? "Mixed respiratory + metabolic acidosis" : r ? "Respiratory acidosis (CO₂ retention: hypoventilation, COPD, opioid overdose)" : m ? "Metabolic acidosis (e.g. DKA, lactic acidosis, severe diarrhoea, kidney failure)" : "Acidaemia"; if (m && pco2 < 35) dx += ". The low pCO₂ shows the lungs compensating."; }
+      else if (ph > 7.45) { cls = "warn"; const r = pco2 < 35, m = hco3 > 26; dx = r && m ? "Mixed respiratory + metabolic alkalosis" : r ? "Respiratory alkalosis (hyperventilation: anxiety, pain, high altitude)" : m ? "Metabolic alkalosis (e.g. prolonged vomiting, diuretics)" : "Alkalaemia"; if (m && pco2 > 45) dx += ". The high pCO₂ shows the lungs compensating."; }
+      else if (pco2 > 45 || pco2 < 35 || hco3 < 22 || hco3 > 26) { dx = "pH is in range, but the values are abnormal: a compensated disorder"; cls = "warn"; }
+      const pos = Math.max(0, Math.min(100, (ph - 6.8) / (7.8 - 6.8) * 100));
+      scale.innerHTML = `<div class="phscale"><div class="zone a">acidaemia &lt; 7.35</div><div class="zone n">7.35–7.45</div><div class="zone b">alkalaemia &gt; 7.45</div><div class="mk" style="left:${pos}%"><span>${ph.toFixed(2)}</span></div></div><div class="muted small" style="display:flex;justify-content:space-between;max-width:520px;width:100%"><span>6.8</span><span>7.8</span></div>`;
+      info.innerHTML = `<span class="pill ${cls}">pH ${ph.toFixed(2)}</span> [H⁺] ≈ ${hp.toFixed(0)} nmol/L · <b>${dx}</b><div class="muted small">Normal values: pH 7.35–7.45 · pCO₂ 35–45 mmHg · HCO₃⁻ 22–26 mmol/L. Remember: CO₂ acts as an acid, HCO₃⁻ as a base.</div>`;
+    }
+    [H.inp, C.inp].forEach(i => i.addEventListener("input", upd)); upd();
+  } };
+
+/* ---------- 5. Blood flow through the heart ---------- */
+SIMS.heart = { title: "Blood flow through the heart",
+  blurb: "Press Play, or step through, to follow a red blood cell around the double circulation. Blue = deoxygenated, red = oxygenated.",
+  render(el) {
+    const N = { body: [160, 305], vc: [55, 230], ra: [115, 155], tv: [115, 190], rv: [120, 228], pv: [140, 128], pa: [90, 72], lungs: [160, 32], pvn: [230, 72], la: [205, 155], mv: [205, 190], lv: [200, 228], av: [238, 248], ao: [268, 282] };
+    const steps = [
+      ["body", "Body tissues: the cell gives up O₂, so the blood is now deoxygenated.", 0],
+      ["vc", "Superior and inferior <b>vena cava</b> return blood to the heart.", 0],
+      ["ra", "<b>Right atrium</b> receives the blood.", 0],
+      ["tv", "It passes through the <b>tricuspid valve</b>.", 0],
+      ["rv", "<b>Right ventricle</b> contracts (thinner wall: lungs are close, low pressure).", 0],
+      ["pv", "Through the <b>pulmonary valve</b>…", 0],
+      ["pa", "…into the <b>pulmonary artery</b>, the only artery carrying deoxygenated blood.", 0],
+      ["lungs", "<b>Lungs</b>: CO₂ out, O₂ in at the alveoli, so the blood is now oxygenated.", 1],
+      ["pvn", "<b>Pulmonary veins</b> carry oxygenated blood back to the heart.", 1],
+      ["la", "<b>Left atrium</b> receives it.", 1],
+      ["mv", "Through the <b>mitral (bicuspid) valve</b>.", 1],
+      ["lv", "<b>Left ventricle</b>: the thickest wall, generating high pressure for the whole body.", 1],
+      ["av", "Through the <b>aortic valve</b>…", 1],
+      ["ao", "…into the <b>aorta</b> and out to the body. Then the loop repeats.", 1]
+    ];
+    const ctr = $h("div", { class: "row" }, `<button class="btn primary pl">▶ Play</button><button class="btn st">Step ▸</button><button class="btn rs">Reset</button>`);
+    const box = $h("div", { class: "simbox" }), info = $h("div", { class: "siminfo" });
+    el.append(ctr, box, info);
+    let i = 0, prog = 0, playing = false, raf;
+    const lab = (k, t, dx = 0, dy = 0) => `<text x="${N[k][0] + dx}" y="${N[k][1] + dy}" font-size="11" fill="var(--text)" text-anchor="middle">${t}</text>`;
+    const base = `<rect x="85" y="125" width="150" height="140" rx="40" fill="var(--panel2)" stroke="var(--muted)"/>
+      <line x1="160" y1="128" x2="160" y2="262" stroke="var(--muted)" stroke-dasharray="4 3"/>
+      <rect x="120" y="10" width="80" height="40" rx="18" fill="#f9a8b4" opacity=".5"/>${lab("lungs", "LUNGS", 0, 4)}
+      <rect x="110" y="285" width="100" height="30" rx="12" fill="#c4b5fd" opacity=".5"/>${lab("body", "BODY", 0, 4)}
+      ${lab("ra", "RA", 0, -4)}${lab("rv", "RV", 0, 12)}${lab("la", "LA", 0, -4)}${lab("lv", "LV", 0, 12)}
+      ${lab("pa", "pulm. artery", -8, -8)}${lab("pvn", "pulm. veins", 8, -8)}${lab("vc", "vena cava", -8, -12)}${lab("ao", "aorta", 22, 0)}`;
+    const pathD = "M" + steps.map(s => N[s[0]].join(",")).join(" L") + " Z";
+    function render() {
+      const a = N[steps[i][0]], b = N[steps[(i + 1) % steps.length][0]];
+      const x = a[0] + (b[0] - a[0]) * prog, y = a[1] + (b[1] - a[1]) * prog;
+      const ox = steps[i][2];
+      box.innerHTML = `<svg viewBox="0 0 320 330" width="100%" style="max-width:420px">${base}
+        <path d="${pathD}" fill="none" stroke="var(--muted)" stroke-width="1.2" opacity=".5"/>
+        <circle cx="${x}" cy="${y}" r="9" fill="${ox ? "#e5484d" : "#3b82f6"}" stroke="#fff" stroke-width="2"/></svg>`;
+      info.innerHTML = `<b>Step ${i + 1}/${steps.length}.</b> ${steps[i][1]}`;
+    }
+    function tick() { prog += 0.012; if (prog >= 1) { prog = 0; i = (i + 1) % steps.length; } render(); if (playing) raf = requestAnimationFrame(tick); }
+    ctr.querySelector(".pl").onclick = e => { playing = !playing; e.target.textContent = playing ? "❚❚ Pause" : "▶ Play"; if (playing) tick(); else cancelAnimationFrame(raf); };
+    ctr.querySelector(".st").onclick = () => { prog = 0; i = (i + 1) % steps.length; render(); };
+    ctr.querySelector(".rs").onclick = () => { prog = 0; i = 0; render(); };
+    render();
+    return () => cancelAnimationFrame(raf);
+  } };
+
+/* ---------- 6. Action potential ---------- */
+SIMS.ap = { title: "Nerve action potential (all-or-none)",
+  blurb: "Set the stimulus strength and fire. Below threshold (−55 mV) you get only a small local change; at or above it you get a full action potential.",
+  render(el) {
+    const S = slider("Stimulus (depolarises by)", 0, 30, 1, 20, " mV");
+    const ctr = $h("div", { class: "row" }, `<button class="btn primary">⚡ Stimulate</button>`);
+    const cv = $h("canvas", { style: "width:100%" }), info = $h("div", { class: "siminfo" });
+    el.append(S.wrap, ctr, cv, info);
+    let trace = [], raf, t0 = 0, full = false, stim = 0;
+    const V = t => {
+      if (t < 1) return -70;
+      if (!full) { const d = t - 1; return -70 + stim * Math.exp(-d / 0.8) * Math.min(1, d / 0.15); }
+      const d = t - 1;
+      if (d < 0.25) return -70 + (stim) * d / 0.25;
+      if (d < 0.9) { const k = (d - 0.25) / 0.65; return -70 + stim + (30 - (-70 + stim)) * Math.sin(k * Math.PI / 2); }
+      if (d < 2.2) { const k = (d - 0.9) / 1.3; return 30 - 110 * (1 - Math.cos(k * Math.PI / 2)) * 1.0 + 0 * k; }
+      if (d < 5) { const k = (d - 2.2) / 2.8; return -80 + 10 * k; }
+      return -70;
+    };
+    function draw(tNow) {
+      const { ctx, w, h } = setupCanvas(cv, 240), fg = cssVar("--text"), mu = cssVar("--muted"), ac = cssVar("--accent");
+      ctx.clearRect(0, 0, w, h);
+      const x0 = 46, y = v => 20 + (40 - v) / 130 * 190, xt = t => x0 + (w - x0 - 10) * t / 8;
+      ctx.font = "11px system-ui"; ctx.fillStyle = mu;
+      [30, 0, -55, -70, -90].forEach(v => { ctx.fillText(v + " mV", 2, y(v) + 4); ctx.strokeStyle = v === -55 ? "#f59e0b" : mu; ctx.globalAlpha = v === -55 ? 0.9 : 0.25; ctx.setLineDash(v === -55 ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(x0, y(v)); ctx.lineTo(w - 10, y(v)); ctx.stroke(); });
+      ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.fillStyle = "#f59e0b"; ctx.fillText("threshold", w - 70, y(-55) - 4);
+      ctx.strokeStyle = ac; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let t = 0; t <= Math.min(8, tNow); t += 0.02) { const px = xt(t), py = y(V(t)); t ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+      ctx.fillStyle = mu; ctx.fillText("time (ms) →", w - 80, h - 6);
+    }
+    function phaseText(t) {
+      if (!full) return t < 1 ? "Resting at −70 mV (Na⁺/K⁺ pump; more K⁺ leak channels open)." : `Sub-threshold: depolarised only to ${(-70 + stim)} mV, which does not reach −55 mV. A local (graded) potential fades away: <b>no action potential</b>.`;
+      const d = t - 1;
+      if (d < 0) return "Resting at −70 mV.";
+      if (d < 0.9) return "<b>Depolarisation</b>: threshold reached, so voltage-gated <b>Na⁺ channels open</b> and Na⁺ rushes in. The peak is about +30 mV.";
+      if (d < 2.2) return "<b>Repolarisation</b>: Na⁺ channels inactivate and <b>K⁺ channels open</b>, so K⁺ flows out.";
+      if (d < 5) return "<b>Hyperpolarisation</b> (undershoot to about −80 mV): K⁺ channels close slowly. This is the refractory period.";
+      return "Back to rest. A stronger stimulus does <b>not</b> make a bigger spike (all-or-none), only more frequent ones.";
+    }
+    function anim(ts) { const t = (ts - t0) / 600; draw(t); info.innerHTML = phaseText(Math.min(t, 8)); if (t < 8) raf = requestAnimationFrame(anim); }
+    ctr.querySelector("button").onclick = () => { cancelAnimationFrame(raf); stim = S.v; full = -70 + stim >= -55; t0 = performance.now(); raf = requestAnimationFrame(anim); };
+    const ro = new ResizeObserver(() => draw(0)); ro.observe(cv); draw(0); info.innerHTML = "Choose a stimulus and press Stimulate. Try 10 mV, then 20 mV.";
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  } };
+
+/* ---------- 7. Punnett squares ---------- */
+SIMS.punnett = { title: "Punnett square: sickle cell & ABO blood groups",
+  blurb: "Choose the parents' genotypes to see the children's chances.",
+  render(el) {
+    const modes = {
+      sickle: { g: ["AA", "AS", "SS"], ph: g => g === "AA" ? "Normal (AA)" : g === "SS" ? "Sickle cell disease (SS)" : "Carrier / sickle cell trait (AS)" },
+      abo: { g: ["AA", "AO", "BB", "BO", "AB", "OO"], ph: g => { const s = g.split("").sort().join(""); return s === "OO" ? "Group O" : s === "AB" ? "Group AB" : s.includes("A") ? "Group A" : "Group B"; } }
+    };
+    const top = $h("div", { class: "row" }, `<select class="md"><option value="sickle">Sickle cell (HbA / HbS)</option><option value="abo">ABO blood group</option></select>
+      Mother <select class="p1"></select> × Father <select class="p2"></select>`);
+    const grid = $h("div", { class: "simbox" }), info = $h("div", { class: "siminfo" });
+    el.append(top, grid, info);
+    const md = top.querySelector(".md"), p1 = top.querySelector(".p1"), p2 = top.querySelector(".p2");
+    function fill() { const m = modes[md.value]; [p1, p2].forEach((s, k) => { s.innerHTML = m.g.map(g => `<option>${g}</option>`).join(""); s.value = m.g[md.value === "sickle" ? 1 : (k ? 3 : 1)]; }); upd(); }
+    function upd() {
+      const m = modes[md.value], a = p1.value.split(""), b = p2.value.split(""), cnt = {};
+      let cells = "";
+      a.forEach(x => { b.forEach(y => { const g = [x, y].sort((u, v) => (u === "O") - (v === "O") || u.localeCompare(v)).join(""); const ph = m.ph(g); cnt[ph] = (cnt[ph] || 0) + 1; cells += `<td><b>${g}</b><br><span class="small">${ph}</span></td>`; }); cells += "</tr><tr><th>" + "</th>"; });
+      const rows = a.map((x, i) => `<tr><th>${x}</th>${b.map(y => { const g = [x, y].sort((u, v) => (u === "O") - (v === "O") || u.localeCompare(v)).join(""); return `<td><b>${g}</b><br><span class="small">${m.ph(g)}</span></td>`; }).join("")}</tr>`).join("");
+      grid.innerHTML = `<table class="pun"><tr><th></th>${b.map(y => `<th>${y}</th>`).join("")}</tr>${rows}</table>`;
+      info.innerHTML = Object.entries(cnt).map(([k, v]) => `<span class="pill">${k}: ${v * 25}%</span>`).join(" ") +
+        (md.value === "sickle" ? `<div class="muted small">Each pregnancy is independent: a 25% chance doesn't mean 1 in every 4 children. Carriers (AS) have some protection against severe malaria, which is why HbS is common around Lake Victoria.</div>` : `<div class="muted small">A and B are codominant; O is recessive. Rows = mother's alleles, columns = father's.</div>`);
+    }
+    md.onchange = fill; p1.onchange = upd; p2.onchange = upd; fill();
+  } };
+
+/* ---------- 8. Pharmacokinetics ---------- */
+SIMS.pk = { title: "Plasma drug levels with repeated doses",
+  blurb: "An illustrative drug given by IV bolus. Change dose, interval and half-life to see accumulation, steady state and the therapeutic window.",
+  render(el) {
+    const D = slider("Dose", 100, 1000, 50, 400, " mg"), I = slider("Dosing interval", 4, 24, 1, 8, " h"), HL = slider("Half-life", 1, 24, 0.5, 8, " h");
+    const LD = $h("label", { class: "sl chk" }, `<input type="checkbox"> Give a loading dose (double first dose)`);
+    const cv = $h("canvas", { style: "width:100%" }), info = $h("div", { class: "siminfo" });
+    el.append(D.wrap, I.wrap, HL.wrap, LD, cv, info);
+    const Vd = 50, MEC = 4, MTC = 16;
+    function draw() {
+      const { ctx, w, h } = setupCanvas(cv, 250), fg = cssVar("--text"), mu = cssVar("--muted"), ac = cssVar("--accent");
+      ctx.clearRect(0, 0, w, h);
+      const k = Math.LN2 / HL.v, T = 96, ymax = 30, x0 = 40, gw = w - x0 - 10, gh = 200, top = 15, ld = LD.querySelector("input").checked;
+      const C = t => { let c = 0; for (let n = 0; n * I.v <= t; n++) { const dose = (n === 0 && ld) ? 2 * D.v : D.v; c += dose / Vd * Math.exp(-k * (t - n * I.v)); } return c; };
+      const X = t => x0 + gw * t / T, Y = c => top + gh - Math.min(c, ymax) / ymax * gh;
+      ctx.fillStyle = "rgba(34,197,94,.12)"; ctx.fillRect(x0, Y(MTC), gw, Y(MEC) - Y(MTC));
+      ctx.font = "11px system-ui";
+      [[MEC, "min. effective", "#16a34a"], [MTC, "toxic", "#e5484d"]].forEach(([v, l, col]) => { ctx.strokeStyle = col; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(w - 10, Y(v)); ctx.stroke(); ctx.fillStyle = col; ctx.fillText(l, w - 90, Y(v) - 4); });
+      ctx.setLineDash([]); ctx.strokeStyle = mu; ctx.beginPath(); ctx.moveTo(x0, top); ctx.lineTo(x0, top + gh); ctx.lineTo(w - 10, top + gh); ctx.stroke();
+      ctx.fillStyle = mu; for (let t = 0; t <= T; t += 24) ctx.fillText(t + "h", X(t) - 8, top + gh + 14); [0, 10, 20, 30].forEach(v => ctx.fillText(v, 18, Y(v) + 4)); ctx.fillText("mg/L", 2, 10);
+      ctx.strokeStyle = ac; ctx.lineWidth = 2.2; ctx.beginPath(); let mx = 0, mn = 1e9;
+      for (let t = 0; t <= T; t += 0.1) { const c = C(t); if (t > T - I.v * 1.01 && t < T) { mx = Math.max(mx, c); mn = Math.min(mn, c); } const px = X(t), py = Y(c); t ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+      const ss = 4.5 * HL.v;
+      if (ss < T) { ctx.strokeStyle = mu; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(ss), top); ctx.lineTo(X(ss), top + gh); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = mu; ctx.fillText("≈ steady state", X(ss) + 3, top + 12); }
+      let msg = mx > MTC ? "<b class='bad'>Peaks enter the toxic range.</b> Lower the dose or lengthen the interval." : mn < MEC ? "<b class='warn'>Troughs fall below the effective level.</b> The drug wears off between doses." : "<b class='ok'>Levels stay in the therapeutic window.</b> 👍";
+      info.innerHTML = `${msg} Steady state takes about 4–5 half-lives ≈ <b>${(4 * HL.v).toFixed(0)}–${(5 * HL.v).toFixed(0)} h</b>. ${ld ? "The loading dose gets levels up fast without changing the final steady state." : "Try a loading dose to reach target levels sooner."}`;
+    }
+    [D.inp, I.inp, HL.inp, LD.querySelector("input")].forEach(i => i.addEventListener("input", draw));
+    const ro = new ResizeObserver(draw); ro.observe(cv); draw();
+    return () => ro.disconnect();
+  } };
+
+/* ---------- 9. Malaria life cycle ---------- */
+SIMS.malaria = { title: "Malaria life cycle (Plasmodium)",
+  blurb: "Step around the cycle. Each stage links to symptoms, diagnosis or treatment.",
+  render(el) {
+    const st = [
+      ["Mosquito bite", "An infected female <b>Anopheles</b> mosquito bites and injects <b>sporozoites</b> from its salivary glands. Prevention: bed nets (ITNs), indoor spraying."],
+      ["Liver stage", "Sporozoites reach the <b>liver</b> within about 30 minutes and multiply in hepatocytes (liver schizonts). No symptoms yet: the incubation period. <i>P. vivax/ovale</i> can stay dormant here as <b>hypnozoites</b>, causing relapses (primaquine clears them)."],
+      ["Merozoites released", "Liver schizonts burst, releasing thousands of <b>merozoites</b> into the blood."],
+      ["Red cell cycle", "Merozoites invade <b>red blood cells</b>: ring → trophozoite → schizont. This is what you see on a <b>blood film</b>, and it's what artemisinins (e.g. AL) target."],
+      ["RBC rupture → fever", "Infected RBCs <b>burst</b> and release new merozoites plus toxins, causing <b>fever, chills and rigors</b>, and anaemia. <i>P. falciparum</i>-infected cells stick in small vessels, causing severe and cerebral malaria."],
+      ["Gametocytes", "Some parasites become male and female <b>gametocytes</b> (falciparum gametocytes are banana-shaped on a film). They cause no symptoms but are what transmits infection."],
+      ["Mosquito takes a blood meal", "A new mosquito swallows the gametocytes, and the <b>sexual stage</b> happens in its gut."],
+      ["Sporozoites in salivary glands", "After about 10–14 days in the mosquito, new <b>sporozoites</b> reach its salivary glands, ready to infect the next person."]
+    ];
+    const ctr = $h("div", { class: "row" }, `<button class="btn pv">◂ Back</button><button class="btn primary nx">Next ▸</button>`);
+    const box = $h("div", { class: "simbox" }), info = $h("div", { class: "siminfo" });
+    el.append(ctr, box, info); let i = 0;
+    function render() {
+      const R = 105, cx = 160, cy = 130;
+      let s = `<svg viewBox="0 0 320 260" width="100%" style="max-width:440px"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+        <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="12" fill="var(--muted)">HUMAN: stages 2–6</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="12" fill="var(--muted)">MOSQUITO: 7–8, 1</text>`;
+      st.forEach((x, k) => { const a = -Math.PI / 2 + k / st.length * Math.PI * 2, px = cx + R * Math.cos(a), py = cy + R * Math.sin(a), on = k === i;
+        s += `<g style="cursor:pointer" data-k="${k}"><circle cx="${px}" cy="${py}" r="${on ? 17 : 12}" fill="${k >= 6 || k === 0 ? "#f59e0b" : "#e5484d"}" opacity="${on ? 1 : .55}" stroke="#fff" stroke-width="2"/><text x="${px}" y="${py + 4}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${k + 1}</text></g>`; });
+      box.innerHTML = s + "</svg>";
+      box.querySelectorAll("g[data-k]").forEach(g => g.onclick = () => { i = +g.dataset.k; render(); });
+      info.innerHTML = `<b>${i + 1}. ${st[i][0]}</b><br>${st[i][1]}`;
+    }
+    ctr.querySelector(".nx").onclick = () => { i = (i + 1) % st.length; render(); };
+    ctr.querySelector(".pv").onclick = () => { i = (i - 1 + st.length) % st.length; render(); };
+    render();
+  } };
+
+/* ---------- 10. Glasgow Coma Scale ---------- */
+SIMS.gcs = { title: "Glasgow Coma Scale calculator",
+  blurb: "Pick the best response in each category. Try describing imaginary patients and scoring them.",
+  render(el) {
+    const cats = [
+      ["Eye opening (E)", ["1 · None", "2 · To pressure/pain", "3 · To voice", "4 · Spontaneous"]],
+      ["Verbal response (V)", ["1 · None", "2 · Sounds only (incomprehensible)", "3 · Inappropriate words", "4 · Confused", "5 · Oriented"]],
+      ["Motor response (M)", ["1 · None", "2 · Extension (decerebrate)", "3 · Abnormal flexion (decorticate)", "4 · Normal flexion / withdraws", "5 · Localises to pain", "6 · Obeys commands"]]
+    ];
+    const sels = cats.map(([n, o]) => { const l = $h("label", { class: "sl" }, `<span>${n}</span><select>${o.map((x, k) => `<option value="${k + 1}">${x}</option>`).join("")}</select>`); l.querySelector("select").value = o.length; el.append(l); return l.querySelector("select"); });
+    const info = $h("div", { class: "siminfo" }); el.append(info);
+    function upd() {
+      const [e, v, m] = sels.map(s => +s.value), t = e + v + m;
+      const sev = t >= 13 ? ["Mild", "ok"] : t >= 9 ? ["Moderate", "warn"] : ["Severe: airway at risk (GCS ≤ 8 → protect the airway)", "bad"];
+      info.innerHTML = `<span class="pill ${sev[1]}">GCS ${t}/15</span> written as <b>E${e} V${v} M${m}</b> · ${sev[0]}<div class="muted small">Always record the components, not just the total. Lowest possible score is 3, not 0.</div>`;
+    }
+    sels.forEach(s => s.onchange = upd); upd();
+  } };
+
+/* ===== APP ===== */
+const KEY = "cm-study-v1";
+const MOD = Object.fromEntries(MODULES.map((m, i) => [m.id, Object.assign(m, { n: i + 1 })]));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => ymd(new Date());
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtH = min => (min / 60).toFixed(min >= 600 ? 0 : 1);
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+
+function blank() { return { v: 1, updatedAt: 0, settings: { target: "2027-08-02", targetHours: 495, theme: "auto", sbw: 290, gist: { token: "", id: "", auto: false } }, modules: {}, log: [], timer: null, finals: [], open: { p1: true, p2: true, p3: true } }; }
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); S.settings = Object.assign(blank().settings, S.settings); S.settings.gist = Object.assign(blank().settings.gist, S.settings.gist); } catch (e) { S = blank(); }
+let pushTimer = null;
+function save(silentSync) {
+  S.updatedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Could not save: browser storage is full or blocked"); }
+  if (!silentSync && S.settings.gist.auto && S.settings.gist.token) { clearTimeout(pushTimer); pushTimer = setTimeout(() => gistPush(true), 6000); }
+}
+const ms = id => (S.modules[id] = S.modules[id] || { concepts: {}, quiz: [], notes: "" });
+
+/* ---------- derived ---------- */
+function bestScore(id) { const q = (S.modules[id] || {}).quiz || []; return q.length ? Math.max(...q.map(a => a.score)) : null; }
+function lastQuiz(id) { const q = (S.modules[id] || {}).quiz || []; return q.length ? q[q.length - 1] : null; }
+function conceptShare(id) { const m = MOD[id], c = (S.modules[id] || {}).concepts || {}; return m.concepts.length ? m.concepts.filter((_, i) => c[i] === 2).length / m.concepts.length : 0; }
+function moduleMinutes(id) { return S.log.filter(l => l.m === id).reduce((a, l) => a + l.min, 0); }
+function status(id) {
+  const b = bestScore(id), cs = conceptShare(id), c = (S.modules[id] || {}).concepts || {};
+  if (b !== null && b >= 80 && cs === 1) { const lq = lastQuiz(id); return (Date.now() - lq.t > 21 * 864e5) ? "rev" : "done"; }
+  if (b !== null || Object.keys(c).length || moduleMinutes(id) > 0) return "prog";
+  return "";
+}
+function mastery(id) { const b = bestScore(id); return 0.5 * conceptShare(id) + 0.5 * ((b || 0) / 100); }
+function totalMin() { return S.log.reduce((a, l) => a + l.min, 0); }
+function weekStart(d) { const x = new Date(d + "T00:00:00"); const day = (x.getDay() + 6) % 7; x.setDate(x.getDate() - day); return ymd(x); }
+
+/* ---------- toast ---------- */
+let tt; function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ---------- theme & sidebar ---------- */
+function applyTheme() { const t = S.settings.theme === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : S.settings.theme; document.documentElement.dataset.theme = t; }
+function applySbw() { document.documentElement.style.setProperty("--sbw", S.settings.sbw + "px"); }
+function initSidebar() {
+  const app = document.querySelector(".app");
+  if (innerWidth < 820) app.classList.add("collapsed");
+  document.getElementById("sbToggle").onclick = () => app.classList.toggle("collapsed");
+  document.querySelector(".scrim").onclick = () => app.classList.add("collapsed");
+  const rz = document.querySelector(".resizer"); let drag = false;
+  const move = e => { if (!drag) return; const x = (e.touches ? e.touches[0].clientX : e.clientX); S.settings.sbw = Math.max(220, Math.min(520, x)); applySbw(); };
+  const up = () => { if (drag) { drag = false; rz.classList.remove("drag"); document.body.style.userSelect = ""; save(true); } };
+  rz.addEventListener("mousedown", () => { drag = true; rz.classList.add("drag"); document.body.style.userSelect = "none"; });
+  rz.addEventListener("touchstart", () => { drag = true; }, { passive: true });
+  addEventListener("mousemove", move); addEventListener("touchmove", move, { passive: true }); addEventListener("mouseup", up); addEventListener("touchend", up);
+  rz.addEventListener("dblclick", () => { S.settings.sbw = 290; applySbw(); save(true); });
+}
+function renderNav() {
+  const route = location.hash.slice(2) || "dash";
+  const links = [["dash", "🏠", "Dashboard"], ["log", "⏱️", "Study hours"], ["test", "🎯", "Readiness test"], ["settings", "⚙️", "Settings & sync"]];
+  let h = links.map(([r, i, t]) => `<a class="navlink ${route === r ? "active" : ""}" href="#/${r}">${i} ${t}</a>`).join("");
+  PHASES.forEach(p => {
+    const mods = MODULES.filter(m => m.phase === p.id), done = mods.filter(m => ["done", "rev"].includes(status(m.id))).length;
+    h += `<div class="grp ${S.open[p.id] === false ? "closed" : ""}" data-p="${p.id}"><div class="grph"><span>${p.title}</span><span><span class="badge">${done}/${mods.length}</span> <span class="car">▾</span></span></div><div class="grpb">` +
+      mods.map(m => { const st = status(m.id), b = bestScore(m.id); return `<a class="mitem ${route === "m/" + m.id ? "active" : ""}" href="#/m/${m.id}"><span class="dot ${st}" title="${{ "": "Not started", prog: "In progress", done: "Mastered", rev: "Mastered — review due" }[st]}"></span><span class="num">${m.n}</span><span class="t">${esc(m.title)}</span>${b !== null ? `<span class="sc">${b}%</span>` : ""}</a>`; }).join("") + `</div></div>`;
+  });
+  const nav = document.getElementById("nav"); nav.innerHTML = h;
+  nav.querySelectorAll(".grph").forEach(g => g.onclick = () => { const p = g.parentElement.dataset.p; S.open[p] = S.open[p] === false; save(true); renderNav(); });
+  nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { if (innerWidth < 820) document.querySelector(".app").classList.add("collapsed"); }));
+}
+
+/* ---------- timer ---------- */
+function renderTimer() {
+  const el = document.getElementById("timer"), run = !!S.timer;
+  const cur = (location.hash.match(/#\/m\/(m\d+)/) || [])[1];
+  const sel = run ? S.timer.m : (cur || S.lastModule || "");
+  el.className = "timer" + (run ? " run" : "");
+  el.innerHTML = `<span class="clock" id="clock">0:00:00</span><select id="tmod" ${run ? "disabled" : ""}><option value="">General study</option>${MODULES.map(m => `<option value="${m.id}" ${m.id === sel ? "selected" : ""}>${m.n}. ${esc(m.title)}</option>`).join("")}</select>
+    <button class="btn sm ${run ? "danger" : "primary"}" id="tbtn">${run ? "■ Stop" : "▶ Start"}</button>`;
+  document.getElementById("tbtn").onclick = () => {
+    if (S.timer) {
+      const min = Math.round((Date.now() - S.timer.start) / 60000);
+      if (min >= 1) { S.log.push({ id: Date.now().toString(36), d: ymd(new Date(S.timer.start)), min, m: S.timer.m || null, note: "Timer" }); toast(`Logged ${min} min`); } else toast("Less than a minute, so nothing logged");
+      S.timer = null;
+    } else { S.timer = { start: Date.now(), m: document.getElementById("tmod").value }; toast("Timer started. It keeps running even if you close the page."); }
+    save(); renderTimer(); renderNav(); if (/dash|log/.test(location.hash) || !location.hash) route();
+  };
+  tickClock();
+}
+function tickClock() { const c = document.getElementById("clock"); if (!c) return; if (!S.timer) { c.textContent = "0:00:00"; return; } const s = Math.floor((Date.now() - S.timer.start) / 1000); c.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+setInterval(tickClock, 1000);
+
+/* ---------- views ---------- */
+let cleanups = [];
+function runCleanups() { cleanups.forEach(f => { try { f(); } catch (e) { } }); cleanups = []; }
+function route() {
+  runCleanups();
+  const h = location.hash.slice(2) || "dash", el = document.getElementById("content");
+  const [a, b] = h.split("/");
+  if (a === "m" && MOD[b]) { S.lastModule = b; save(true); viewModule(el, b); }
+  else if (a === "log") viewLog(el);
+  else if (a === "test") viewTest(el);
+  else if (a === "settings") viewSettings(el);
+  else viewDash(el);
+  renderNav(); if (!S.timer) renderTimer();
+  el.scrollTop = 0;
+}
+
+function viewDash(el) {
+  const tot = totalMin(), tgtH = S.settings.targetHours, now = new Date(), tgt = new Date(S.settings.target + "T00:00:00");
+  const days = Math.max(0, Math.ceil((tgt - now) / 864e5)), wksLeft = Math.max(days / 7, 0.1);
+  const needWk = Math.max(0, (tgtH - tot / 60) / wksLeft);
+  const wk = weekStart(today()), thisWk = S.log.filter(l => weekStart(l.d) === wk).reduce((a, l) => a + l.min, 0);
+  const mastered = MODULES.filter(m => ["done", "rev"].includes(status(m.id))).length;
+  const scores = MODULES.map(m => bestScore(m.id)).filter(x => x !== null), avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  const ready = Math.round(MODULES.reduce((a, m) => a + mastery(m.id), 0) / MODULES.length * 100);
+  // last 12 weeks
+  const weeks = []; for (let i = 11; i >= 0; i--) { const d = new Date(wk + "T00:00:00"); d.setDate(d.getDate() - 7 * i); weeks.push(ymd(d)); }
+  const per = weeks.map(w => S.log.filter(l => weekStart(l.d) === w).reduce((a, l) => a + l.min, 0) / 60);
+  const first = S.log.length ? S.log.map(l => l.d).sort()[0] : null, daysActive = first ? (now - new Date(first + "T00:00:00")) / 864e5 + 1 : 0;
+  const recentMin = S.log.filter(l => (now - new Date(l.d + "T00:00:00")) / 864e5 < 28).reduce((a, l) => a + l.min, 0);
+  const pace = daysActive ? recentMin / 60 / (Math.min(28, daysActive) / 7) : 0;
+  let proj = "";
+  if (daysActive < 7 && tot / 60 < tgtH) proj = `<span class="muted">After a week of logging you'll see a projected finish date here.</span>`;
+  else if (pace > 0 && tot / 60 < tgtH) { const wks = (tgtH - tot / 60) / pace, d = new Date(); d.setDate(d.getDate() + wks * 7); proj = `At your recent pace (${pace.toFixed(1)} h/week) you'd reach ${tgtH} h around <b>${d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</b>${d > tgt ? ` — <span class="warn">after your intake date</span>` : ` — <span class="ok">before your intake</span>`}.`; }
+  else if (tot / 60 >= tgtH) proj = `<span class="ok">You've reached your ${tgtH} h target. Keep the quizzes fresh!</span>`;
+  const mx = Math.max(15, ...per);
+  const bw = 100 / 12;
+  const chart = `<svg viewBox="0 0 100 46" preserveAspectRatio="none" style="height:160px">${per.map((v, i) => `<rect x="${i * bw + 1}" y="${40 - v / mx * 36}" width="${bw - 2}" height="${v / mx * 36}" rx="0.8" fill="var(--accent)" opacity="${i === 11 ? 1 : .6}"><title>${weeks[i]}: ${v.toFixed(1)} h</title></rect>`).join("")}
+    <line x1="0" x2="100" y1="${40 - 15 / mx * 36}" y2="${40 - 15 / mx * 36}" stroke="var(--muted)" stroke-width=".25" stroke-dasharray="1 1"/></svg>
+    <div class="muted small" style="display:flex;justify-content:space-between"><span>12 weeks ago</span><span>dashed line = 15 h/week</span><span>this week</span></div>`;
+  const next = MODULES.find(m => !["done", "rev"].includes(status(m.id)));
+  const review = MODULES.filter(m => status(m.id) === "rev");
+  const weak = MODULES.filter(m => bestScore(m.id) !== null && bestScore(m.id) < 80).sort((a, b) => bestScore(a.id) - bestScore(b.id)).slice(0, 5);
+  el.innerHTML = `<div class="wrap">
+    <h2>Clinical Medicine pre-study</h2><div class="muted">Go at your own pace. The goal is to be ready by your intake. Hours are tracked; <b>mastery</b> = quiz ≥ 80% <i>and</i> every concept rated “Got it”.</div>
+    <div class="grid g4" style="margin-top:16px">
+      <div class="card stat"><div class="v">${fmtH(tot)} h</div><div class="l">studied of ${tgtH} h target</div><div class="bar"><div style="width:${Math.min(100, tot / 60 / tgtH * 100)}%"></div></div></div>
+      <div class="card stat"><div class="v">${fmtH(thisWk)} h</div><div class="l">this week</div></div>
+      <div class="card stat"><div class="v">${mastered}/${MODULES.length}</div><div class="l">modules mastered</div><div class="bar"><div style="width:${mastered / MODULES.length * 100}%"></div></div></div>
+      <div class="card stat"><div class="v">${avg === null ? "–" : avg + "%"}</div><div class="l">average best quiz score</div></div>
+      <div class="card stat"><div class="v">${ready}%</div><div class="l">overall readiness (concepts + quizzes)</div><div class="bar"><div style="width:${ready}%"></div></div></div>
+      <div class="card stat"><div class="v">${days}</div><div class="l">days to intake (${tgt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })})</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><b>Pace.</b> To reach ${tgtH} h by your intake you need about <b>${needWk.toFixed(1)} h/week</b> from now. ${proj}</div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><b>Hours per week</b><div class="chart">${chart}</div></div>
+      <div class="card"><b>What next</b>
+        ${next ? `<p>Continue with <a href="#/m/${next.id}"><b>${next.n}. ${esc(next.title)}</b></a></p>` : `<p class="ok">All modules mastered. Take the readiness test!</p>`}
+        ${review.length ? `<p><b>Review due</b> (mastered over 3 weeks ago, so re-take the quiz):<br>${review.map(m => `<a href="#/m/${m.id}">${m.n}. ${esc(m.title)}</a>`).join("<br>")}</p>` : ""}
+        ${weak.length ? `<p><b>Weakest quizzes</b>:<br>${weak.map(m => `<a href="#/m/${m.id}">${m.n}. ${esc(m.title)}</a> <span class="muted">${bestScore(m.id)}%</span>`).join("<br>")}</p>` : ""}
+        <p class="muted small">Tip: press <span class="kbd">▶ Start</span> at the top whenever you study. Forgot? Add the time on the Study hours page.</p></div>
+    </div>
+    <h3>All modules</h3>
+    ${PHASES.map(p => `<div class="card" style="margin-bottom:10px"><b>${p.title}</b><table class="tbl" style="margin-top:6px"><tr><th>#</th><th>Module</th><th>Hours</th><th>Concepts</th><th>Best quiz</th></tr>${MODULES.filter(m => m.phase === p.id).map(m => `<tr><td>${m.n}</td><td><span class="dot ${status(m.id)}" style="display:inline-block;margin:0 6px -1px 0"></span><a href="#/m/${m.id}">${esc(m.title)}</a></td><td>${fmtH(moduleMinutes(m.id))}</td><td>${Math.round(conceptShare(m.id) * 100)}%</td><td>${bestScore(m.id) === null ? "–" : bestScore(m.id) + "%"}</td></tr>`).join("")}</table></div>`).join("")}
+  </div>`;
+}
+
+function viewModule(el, id) {
+  const m = MOD[id], st = ms(id), tab = sessionStorage.getItem("tab-" + id) || "learn";
+  const idx = MODULES.indexOf(m), prev = MODULES[idx - 1], nxt = MODULES[idx + 1];
+  const sl = { "": "Not started", prog: "In progress", done: "Mastered ✓", rev: "Mastered — review due" }[status(id)];
+  el.innerHTML = `<div class="wrap">
+    <div class="muted small">${PHASES.find(p => p.id === m.phase).title} · Module ${m.n} of ${MODULES.length} · suggested ~${m.est} h</div>
+    <h2>${esc(m.title)}</h2><div class="muted">${esc(m.subtitle)}</div>
+    <div class="row" style="margin-top:10px"><span class="pill">${sl}</span><span class="pill">${fmtH(moduleMinutes(id))} h logged</span><span class="pill">Concepts ${Math.round(conceptShare(id) * 100)}%</span><span class="pill">Best quiz ${bestScore(id) === null ? "–" : bestScore(id) + "%"}</span></div>
+    <div class="tabs">${[["learn", "📘 Learn"], ["sim", `🧪 Interactive${m.sims.length ? ` (${m.sims.length})` : ""}`], ["quiz", "📝 Quiz"], ["notes", "🗒️ Notes"]].map(([k, t]) => `<button class="tab ${tab === k ? "on" : ""}" data-t="${k}">${t}</button>`).join("")}</div>
+    <div id="tabc"></div>
+    <div class="row" style="justify-content:space-between;margin-top:26px">${prev ? `<a class="btn" href="#/m/${prev.id}">◂ ${prev.n}. ${esc(prev.title)}</a>` : "<span></span>"}${nxt ? `<a class="btn" href="#/m/${nxt.id}">${nxt.n}. ${esc(nxt.title)} ▸</a>` : ""}</div>
+  </div>`;
+  el.querySelectorAll(".tab").forEach(b => b.onclick = () => { sessionStorage.setItem("tab-" + id, b.dataset.t); runCleanups(); viewModule(el, id); });
+  const c = el.querySelector("#tabc");
+  if (tab === "learn") {
+    c.innerHTML = `<p class="muted">Study each concept, then rate yourself honestly. Rate “Got it” only if you could explain it to a classmate without notes.</p>
+      ${m.concepts.map((t, i) => { const r = st.concepts[i]; return `<div class="concept"><span class="ct">${esc(t)}</span><span class="rate" data-i="${i}">${["Not yet", "Shaky", "Got it"].map((l, k) => `<button data-k="${k}" class="${r === k ? "on" + k : ""}">${l}</button>`).join("")}</span></div>`; }).join("")}
+      <h3>Videos</h3><p class="muted small">Each link opens a YouTube search for that topic, so you can pick a recent, well-rated video.</p>
+      ${m.videos.map(([l, q]) => `<a class="vid" href="${yt(q)}" target="_blank" rel="noopener"><span class="yt">▶</span><span>${esc(l)}<br><span class="muted small">YouTube · “${esc(q)}”</span></span></a>`).join("")}
+      <h3>How to study this module</h3><ol class="muted"><li>Watch one video per concept for a first pass.</li><li>Read the topic in your textbook (see Settings → Resources).</li><li>Close the book and draw or label it from memory.</li><li>Use the Interactive tab, then take the Quiz. Aim for ≥ 80%.</li></ol>`;
+    c.querySelectorAll(".rate").forEach(r => r.querySelectorAll("button").forEach(b => b.onclick = () => { st.concepts[r.dataset.i] = +b.dataset.k; save(); viewModule(el, id); }));
+  } else if (tab === "sim") {
+    if (!m.sims.length) { c.innerHTML = `<p class="muted">No simulation for this module. Use the videos and draw diagrams from memory instead. Other interactives you can revisit:</p>` + Object.entries(SIMS).map(([k, s]) => `<button class="btn sm" data-s="${k}" style="margin:3px">${esc(s.title)}</button>`).join("") + `<div id="extra" style="margin-top:14px"></div>`;
+      c.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { runCleanups(); const ex = c.querySelector("#extra"); ex.innerHTML = ""; mountSim(ex, b.dataset.s); }); }
+    else m.sims.forEach(k => mountSim(c, k));
+  } else if (tab === "quiz") {
+    const pool = m.quizFrom ? m.quizFrom.flatMap(x => MOD[x].quiz) : m.quiz;
+    const hist = st.quiz.slice(-6).reverse();
+    c.innerHTML = `<div id="qz"></div>${hist.length ? `<h3>Your attempts</h3><table class="tbl"><tr><th>Date</th><th>Score</th></tr>${hist.map(a => `<tr><td>${a.d}</td><td class="${a.score >= 80 ? "ok" : "warn"}">${a.score}% (${a.right}/${a.n})</td></tr>`).join("")}</table>` : ""}`;
+    runQuiz(c.querySelector("#qz"), pool, m.quizCount || pool.length, res => { st.quiz.push({ d: today(), t: Date.now(), score: res.score, right: res.right, n: res.n }); save(); renderNav(); });
+  } else {
+    c.innerHTML = `<p class="muted small">Your own notes and summaries for this module. They save automatically.</p><textarea id="nt" placeholder="Key points, mnemonics, things to ask the lecturer…">${esc(st.notes || "")}</textarea>`;
+    const ta = c.querySelector("#nt"); let tmr; ta.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { st.notes = ta.value; save(); }, 600); };
+  }
+}
+function mountSim(c, k) {
+  const s = SIMS[k]; if (!s) return;
+  const box = document.createElement("div"); box.className = "card sim";
+  box.innerHTML = `<h4>${esc(s.title)}</h4><div class="muted small">${s.blurb}</div>`;
+  const body = document.createElement("div"); box.appendChild(body); c.appendChild(box);
+  try { const cl = s.render(body); if (typeof cl === "function") cleanups.push(cl); } catch (e) { body.innerHTML = `<p class="bad">This simulation failed to load: ${esc(e.message)}</p>`; }
+}
+
+/* ---------- quiz engine ---------- */
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function runQuiz(el, pool, count, onDone) {
+  const qs = shuffle(pool).slice(0, count).map(([q, o, a, e]) => { const order = shuffle(o.map((_, i) => i)); return { q, e, opts: order.map(i => o[i]), ans: order.indexOf(a) }; });
+  let i = 0, right = 0; const wrongs = [];
+  function start() { el.innerHTML = `<div class="card qcard"><b>${qs.length} questions</b>, shuffled each time. You get instant feedback with an explanation. Score ≥ 80% counts towards mastery.<div class="row"><button class="btn primary" id="go">Start quiz</button></div></div>`; el.querySelector("#go").onclick = show; }
+  function show() {
+    const q = qs[i];
+    el.innerHTML = `<div class="card qcard"><div class="muted small">Question ${i + 1} of ${qs.length} · ${right} correct so far</div><div class="qprog"><div style="width:${i / qs.length * 100}%"></div></div>
+      <div style="font-size:16.5px;font-weight:600">${esc(q.q)}</div>${q.opts.map((o, k) => `<button class="qopt" data-k="${k}">${esc(o)}</button>`).join("")}<div id="fb"></div></div>`;
+    el.querySelectorAll(".qopt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, ok = k === q.ans; if (ok) right++; else wrongs.push(q);
+      el.querySelectorAll(".qopt").forEach((x, j) => { x.disabled = true; if (j === q.ans) x.classList.add("right"); else if (j === k) x.classList.add("wrong"); });
+      el.querySelector("#fb").innerHTML = `<div class="fbx ${ok ? "ok" : "bad"}"><b>${ok ? "Correct." : "Not quite."}</b> ${esc(q.e)}</div><div class="row"><button class="btn primary" id="nx">${i + 1 < qs.length ? "Next ▸" : "See result"}</button></div>`;
+      const nx = el.querySelector("#nx"); nx.focus(); nx.onclick = () => { i++; i < qs.length ? show() : finish(); };
+    });
+  }
+  function finish() {
+    const score = Math.round(right / qs.length * 100); onDone({ score, right, n: qs.length });
+    el.innerHTML = `<div class="card qcard"><h3 style="margin-top:0">${score >= 80 ? "🎉" : "📚"} ${score}% (${right}/${qs.length})</h3>
+      <p>${score >= 80 ? "Passed the 80% mastery mark. Make sure every concept is rated “Got it” too." : "Below 80%. Review the questions below, revisit the concepts, then try again; the questions reshuffle each time."}</p>
+      ${wrongs.length ? `<b>Review these:</b><ul>${wrongs.map(w => `<li><b>${esc(w.q)}</b><br><span class="ok">${esc(w.opts[w.ans])}</span>. <span class="muted">${esc(w.e)}</span></li>`).join("")}</ul>` : ""}
+      <div class="row"><button class="btn primary" id="again">Try again</button></div></div>`;
+    el.querySelector("#again").onclick = () => runQuiz(el, pool, count, onDone);
+  }
+  start();
+}
+
+/* ---------- hours log ---------- */
+function viewLog(el) {
+  const rows = S.log.slice().sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id));
+  const byMod = {}; S.log.forEach(l => byMod[l.m || ""] = (byMod[l.m || ""] || 0) + l.min);
+  el.innerHTML = `<div class="wrap"><h2>Study hours</h2><div class="muted">Total <b>${fmtH(totalMin())} h</b> across ${new Set(S.log.map(l => l.d)).size} study days. Use the timer at the top, or add time you studied away from the app.</div>
+    <div class="card" style="margin-top:14px"><b>Add study time</b>
+      <div class="row" style="align-items:flex-end">
+        <label class="field">Date<input type="date" id="ld" value="${today()}"></label>
+        <label class="field">Hours<input type="number" id="lh" min="0" step="0.25" value="1" style="width:90px"></label>
+        <label class="field">Minutes<input type="number" id="lm" min="0" step="5" value="0" style="width:90px"></label>
+        <label class="field" style="flex:1;min-width:200px">Module<select id="lmod"><option value="">General study</option>${MODULES.map(m => `<option value="${m.id}" ${m.id === S.lastModule ? "selected" : ""}>${m.n}. ${esc(m.title)}</option>`).join("")}</select></label>
+        <label class="field" style="flex:1;min-width:160px">Note<input id="ln" placeholder="optional"></label>
+        <button class="btn primary" id="ladd">Add</button></div></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><b>Log</b>${rows.length ? `<table class="tbl"><tr><th>Date</th><th>Time</th><th>Module</th><th></th></tr>${rows.slice(0, 200).map(l => `<tr><td>${l.d}</td><td>${fmtH(l.min)} h</td><td>${l.m ? MOD[l.m].n + ". " + esc(MOD[l.m].title) : "General"}${l.note ? `<div class="muted small">${esc(l.note)}</div>` : ""}</td><td><button class="btn sm danger" data-del="${l.id}" title="Delete">✕</button></td></tr>`).join("")}</table>` : `<p class="muted">No entries yet.</p>`}</div>
+      <div class="card"><b>Hours by module</b><table class="tbl">${Object.entries(byMod).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${k ? MOD[k].n + ". " + esc(MOD[k].title) : "General study"}</td><td>${fmtH(v)} h</td></tr>`).join("") || `<tr><td class="muted">Nothing yet</td></tr>`}</table></div>
+    </div></div>`;
+  el.querySelector("#ladd").onclick = () => {
+    const min = Math.round((+el.querySelector("#lh").value || 0) * 60 + (+el.querySelector("#lm").value || 0));
+    if (min <= 0) return toast("Enter some time first");
+    if (min > 16 * 60) return toast("That's more than 16 hours in one entry. Please split it up.");
+    S.log.push({ id: Date.now().toString(36), d: el.querySelector("#ld").value || today(), min, m: el.querySelector("#lmod").value || null, note: el.querySelector("#ln").value.trim() });
+    save(); toast(`Added ${fmtH(min)} h`); route();
+  };
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (confirm("Delete this entry?")) { S.log = S.log.filter(l => l.id !== b.dataset.del); save(); route(); } });
+}
+
+/* ---------- readiness test ---------- */
+function viewTest(el) {
+  const pool = MODULES.flatMap(m => m.quiz || []);
+  const hist = S.finals.slice(-8).reverse();
+  el.innerHTML = `<div class="wrap"><h2>Readiness test</h2><div class="muted">40 random questions from all ${pool.length} in the app. Take it every few weeks; by August, aim for ≥ 85% consistently.</div>
+    <div id="qz" style="margin-top:14px"></div>
+    ${hist.length ? `<h3>Past attempts</h3><table class="tbl"><tr><th>Date</th><th>Score</th></tr>${hist.map(a => `<tr><td>${a.d}</td><td class="${a.score >= 85 ? "ok" : "warn"}">${a.score}% (${a.right}/${a.n})</td></tr>`).join("")}</table>` : ""}</div>`;
+  runQuiz(el.querySelector("#qz"), pool, 40, r => { S.finals.push({ d: today(), t: Date.now(), ...r }); save(); });
+}
+
+/* ---------- settings & sync ---------- */
+function viewSettings(el) {
+  const g = S.settings.gist;
+  el.innerHTML = `<div class="wrap"><h2>Settings & sync</h2>
+    <div class="card" style="margin-top:14px"><b>Goal</b><div class="row" style="align-items:flex-end">
+      <label class="field">Intake / target date<input type="date" id="stg" value="${S.settings.target}"></label>
+      <label class="field">Target study hours<input type="number" id="sth" min="10" step="5" value="${S.settings.targetHours}" style="width:110px"></label>
+      <label class="field">Theme<select id="sthm">${["auto", "light", "dark"].map(t => `<option ${S.settings.theme === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <button class="btn primary" id="ssave">Save</button></div>
+      <p class="muted small">495 h = 8 weeks × 15 h refresher + 25 weeks × 15 h diploma theory. Finish faster if you can; there's no fixed schedule.</p></div>
+
+    <div class="card" style="margin-top:12px"><b>Sync across devices (optional, via a private GitHub Gist)</b>
+      <p class="muted small">Progress is always saved in this browser. To see the same progress on your phone and laptop, sync it to a <b>secret Gist</b> on your GitHub account:<br>
+      1. On GitHub: <i>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)</i>. Tick only the <b>gist</b> scope and copy the token.<br>
+      2. Paste it below and press <b>Push to Gist</b>. A secret Gist is created and its ID is filled in.<br>
+      3. On your other device, open the app, paste the same token and Gist ID, then press <b>Pull from Gist</b>.<br>
+      The token stays in this browser only and is never uploaded into the Gist. Don't use this on a shared computer.</p>
+      <div class="row" style="align-items:flex-end">
+        <label class="field" style="flex:2;min-width:220px">GitHub token (gist scope)<input type="password" id="gt" value="${esc(g.token)}" placeholder="ghp_…"></label>
+        <label class="field" style="flex:1;min-width:180px">Gist ID<input id="gi" value="${esc(g.id)}" placeholder="created on first push"></label>
+        <label class="sl chk"><input type="checkbox" id="ga" ${g.auto ? "checked" : ""}> Auto-sync</label></div>
+      <div class="row"><button class="btn primary" id="gpush">⬆ Push to Gist</button><button class="btn" id="gpull">⬇ Pull from Gist</button><span class="muted small" id="gstat">${g.lastSync ? "Last sync: " + new Date(g.lastSync).toLocaleString() : ""}</span></div></div>
+
+    <div class="card" style="margin-top:12px"><b>Backup</b><p class="muted small">Download a backup file now and then, or use it to move progress by hand.</p>
+      <div class="row"><button class="btn" id="exp">⬇ Export progress (.json)</button><label class="btn">⬆ Import progress<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn danger" id="rst">Reset everything</button></div></div>
+
+    <div class="card" style="margin-top:12px"><b>Resources</b><table class="tbl">
+      ${[["Biology & Chemistry refresher", "KLB Biology and Chemistry Forms 1–4; KCSE past papers"], ["Anatomy & physiology", "Ross and Wilson Anatomy and Physiology in Health and Illness; OpenStax Anatomy & Physiology 2e (free online)"], ["Biochemistry", "Lippincott Illustrated Reviews: Biochemistry"], ["Microbiology & parasitology", "Cheesbrough, District Laboratory Practice in Tropical Countries; OpenStax Microbiology (free online)"], ["Pathology", "Robbins Basic Pathology"], ["Pharmacology", "Lippincott Illustrated Reviews: Pharmacology; Kenya Essential Medicines List"], ["Clinical methods", "Macleod's Clinical Examination"], ["Kenyan guidelines", "MoH Clinical Guidelines for Management and Referral of Common Conditions; national malaria, TB and HIV guidelines; IMCI chart booklet"], ["Course units", "Modules follow the KMTC Diploma in Clinical Medicine & Surgery unit list. Check your college's own list once admitted."]].map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}</table></div>
+  </div>`;
+  el.querySelector("#ssave").onclick = () => { S.settings.target = el.querySelector("#stg").value || S.settings.target; S.settings.targetHours = Math.max(10, +el.querySelector("#sth").value || 495); S.settings.theme = el.querySelector("#sthm").value; applyTheme(); save(); toast("Saved"); };
+  const readG = () => { g.token = el.querySelector("#gt").value.trim(); g.id = el.querySelector("#gi").value.trim(); g.auto = el.querySelector("#ga").checked; save(true); };
+  el.querySelector("#ga").onchange = readG;
+  el.querySelector("#gpush").onclick = async () => { readG(); await gistPush(false); el.querySelector("#gi").value = g.id; };
+  el.querySelector("#gpull").onclick = async () => { readG(); await gistPull(false); };
+  el.querySelector("#exp").onclick = () => { const b = new Blob([JSON.stringify(syncable(), null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `clinical-medicine-progress-${today()}.json`; a.click(); };
+  el.querySelector("#imp").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { applyRemote(JSON.parse(r.result)); toast("Progress imported"); route(); } catch (x) { toast("That file isn't a valid progress backup"); } }; r.readAsText(f); };
+  el.querySelector("#rst").onclick = () => { if (confirm("Delete ALL progress, hours and notes in this browser? Export a backup first if unsure.") && confirm("Really reset everything?")) { const gs = S.settings.gist; S = blank(); S.settings.gist = gs; save(); applyTheme(); route(); renderTimer(); toast("Reset done"); } };
+}
+function syncable() { const c = JSON.parse(JSON.stringify(S)); delete c.settings.gist; return c; }
+function applyRemote(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.log) || typeof d.modules !== "object") throw new Error("bad");
+  const gs = S.settings.gist, sbw = S.settings.sbw;
+  S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings || {}); S.settings.gist = gs; S.settings.sbw = sbw;
+  localStorage.setItem(KEY, JSON.stringify(S)); applyTheme(); renderTimer();
+}
+const GH = "https://api.github.com/gists", FILE = "clinical-medicine-progress.json";
+async function gistPush(quiet) {
+  const g = S.settings.gist; if (!g.token) { if (!quiet) toast("Add your GitHub token first"); return; }
+  try {
+    const body = { description: "Clinical Medicine study progress", files: { [FILE]: { content: JSON.stringify(syncable()) } } };
+    if (!g.id) body.public = false;
+    const r = await fetch(g.id ? `${GH}/${g.id}` : GH, { method: g.id ? "PATCH" : "POST", headers: { Authorization: `Bearer ${g.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status === 401 ? "token rejected (401)" : r.status === 404 ? "Gist not found (404); check the ID" : "GitHub error " + r.status);
+    const j = await r.json(); g.id = j.id; g.lastSync = Date.now(); localStorage.setItem(KEY, JSON.stringify(S));
+    if (!quiet) toast("Pushed to Gist ✓"); const gs = document.getElementById("gstat"); if (gs) gs.textContent = "Last sync: " + new Date().toLocaleString();
+  } catch (e) { toast("Sync failed: " + e.message); }
+}
+async function gistPull(quiet) {
+  const g = S.settings.gist; if (!g.token || !g.id) { if (!quiet) toast("Add your token and Gist ID first"); return; }
+  try {
+    const r = await fetch(`${GH}/${g.id}`, { headers: { Authorization: `Bearer ${g.token}`, Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error(r.status === 401 ? "token rejected (401)" : r.status === 404 ? "Gist not found (404)" : "GitHub error " + r.status);
+    const j = await r.json(), f = j.files[FILE]; if (!f) throw new Error("no progress file in that Gist");
+    let txt = f.content; if (f.truncated) txt = await (await fetch(f.raw_url)).text();
+    const d = JSON.parse(txt);
+    if (quiet && (d.updatedAt || 0) <= (S.updatedAt || 0)) return;
+    if (!quiet && (d.updatedAt || 0) < (S.updatedAt || 0) && !confirm("The Gist copy is OLDER than this browser's progress. Replace this browser's progress with it anyway?")) return;
+    applyRemote(d); g.lastSync = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); toast("Pulled from Gist ✓"); route();
+  } catch (e) { toast("Sync failed: " + e.message); }
+}
+
+/* ---------- boot ---------- */
+applyTheme(); applySbw(); initSidebar(); renderTimer();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+addEventListener("hashchange", route);
+route();
+if (S.settings.gist.auto && S.settings.gist.token && S.settings.gist.id) gistPull(true);
+
+</script>
+</body>
+</html>
